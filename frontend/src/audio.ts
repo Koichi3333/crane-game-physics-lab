@@ -33,6 +33,11 @@ export class Sfx {
     this.tone(440, 0, 0.04, "triangle", 0.05);
   }
 
+  /** Countdown tick in the last seconds of AIM. */
+  tick(): void {
+    this.tone(1760, 0, 0.05, "square", 0.04);
+  }
+
   reject(): void {
     this.tone(180, 0, 0.15, "sawtooth", 0.05);
   }

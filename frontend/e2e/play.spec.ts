@@ -25,6 +25,12 @@ test("coin -> aim -> drop -> result -> next coin, then reload keeps the session"
   await expect(page.locator("#coins")).toHaveText("1");
   await expect(page.locator("#coin")).toBeDisabled(); // C03: no second coin during the play
 
+  // the AIM countdown is shown and runs down from the timeout
+  await expect(page.locator("#timer")).toBeVisible();
+  const secs = Number(await page.locator("#timer-value").textContent());
+  expect(secs).toBeGreaterThan(0);
+  expect(secs).toBeLessThanOrEqual(30);
+
   // aim: hold right and back for a while; the claw moves
   const before = await craneState(page);
   await page.keyboard.down("ArrowRight");
@@ -39,6 +45,7 @@ test("coin -> aim -> drop -> result -> next coin, then reload keeps the session"
 
   await page.keyboard.press("Space");
   await expect(page.locator("#drop")).toBeDisabled();
+  await expect(page.locator("#timer")).toBeHidden();
   await page.waitForTimeout(1500);
   await page.locator("#viewport canvas").screenshot({ path: "test-results/02_running.png" });
 

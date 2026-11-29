@@ -16,6 +16,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, get_args, get_origin, get_type_hints
@@ -81,17 +82,21 @@ class Deck:
 @dataclass
 class Prize:
     id: str = "prize_001"
-    shape: Literal["box", "cylinder", "sphere"] = "box"
+    shape: Literal["box", "cylinder", "sphere", "plush"] = "box"
     #: full dimensions. box: (x, y, z); cylinder: (diameter, diameter, height);
-    #: sphere: (diameter, diameter, diameter)
+    #: sphere: (diameter, diameter, diameter). Unused for plush (see ``kind``).
     size: Vec3 = (0.22, 0.16, 0.12)
     mass: float = 0.30
-    #: centre-of-mass offset from the geometric centre, in the prize frame
+    #: centre-of-mass offset from the geometric centre, in the prize frame.
+    #: For a plush: a shift of the centre of mass its parts give it.
     com_offset: Vec3 = (0.0, 0.0, 0.0)
-    #: initial position of the geometric centre (world)
+    #: initial position of the geometric centre (world); for a plush, the
+    #: centre of its main body part
     pos: Vec3 = (0.0, 0.0, 0.0)
     #: initial orientation, extrinsic XYZ Euler angles in degrees
     euler_deg: Vec3 = (0.0, 0.0, 0.0)
+    #: plush kind (``crane_sim.plush.KINDS``) when ``shape`` is ``plush``
+    kind: str = ""
 
 
 @dataclass
@@ -266,6 +271,16 @@ class Scenario:
         if len(set(ids)) != len(ids):
             errors.append(f"duplicate prize ids: {ids}")
         for p in self.prizes:
+            if p.shape == "plush":
+                from .plush import KINDS  # noqa: PLC0415 - avoid an import cycle
+
+                if p.kind not in KINDS:
+                    errors.append(f"{p.id}: plush kind {p.kind!r} unknown (known: {sorted(KINDS)})")
+                    continue
+            elif p.kind:
+                errors.append(f"{p.id}: kind is only used with shape plush")
+            if not re.fullmatch(r"[A-Za-z0-9_]{1,40}", p.id):
+                errors.append(f"{p.id!r}: prize ids use letters, digits and _ (at most 40)")
             if min(p.size) <= 0:
                 errors.append(f"{p.id}: size must be positive")
             if not 0.01 <= p.mass <= 5.0:
@@ -335,6 +350,11 @@ def _span_along_y(p: Prize) -> float:
 
 
 def _half_extents(p: Prize) -> Vec3:
+    if p.shape == "plush":
+        from .plush import bounds, kind  # noqa: PLC0415
+
+        lo, hi = bounds(kind(p.kind))
+        return tuple(float(min(-a, b)) for a, b in zip(lo, hi))  # type: ignore[return-value]
     if p.shape == "box":
         return (p.size[0] / 2, p.size[1] / 2, p.size[2] / 2)
     if p.shape == "cylinder":

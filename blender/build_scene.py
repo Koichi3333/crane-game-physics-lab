@@ -99,6 +99,13 @@ M_ORANGE = material("Beak_Orange", (1.0, 0.4, 0.08), roughness=0.6)
 M_EYE = material("Eye_Black", (0.01, 0.01, 0.01), roughness=0.2)
 M_PRIZE_CYL = material("Prize_Pink", (0.95, 0.55, 0.65), roughness=0.5)
 M_COL = material("Collision_Debug", (0.1, 0.9, 0.4), roughness=0.9, alpha=0.35)
+# plush fabrics (linear RGB)
+M_BEAR = material("Plush_Bear_Caramel", (0.48, 0.22, 0.08), roughness=1.0)
+M_BEAR_LIGHT = material("Plush_Bear_Tan", (0.79, 0.58, 0.35), roughness=1.0)
+M_BUNNY = material("Plush_Bunny_Pink", (0.96, 0.66, 0.74), roughness=1.0)
+M_BUNNY_WHITE = material("Plush_Bunny_White", (0.9, 0.88, 0.86), roughness=1.0)
+M_NOSE_PINK = material("Plush_Nose_Pink", (0.9, 0.18, 0.32), roughness=0.6)
+M_BLUSH = material("Plush_Blush", (1.0, 0.35, 0.45), roughness=1.0)
 
 
 # -------------------------------------------------------------- geometry
@@ -225,29 +232,34 @@ for b in L["bodies"]:
     body_nodes[b["name"]] = ob
 
 # ------------------------------------------------- collision + joint + site
+def col_node(g, parent):
+    """Collision mesh for one MuJoCo geom, posed in its body frame."""
+    name, size = f"COL_{g['name']}", g["size"]
+    if g["type"] == "box":
+        ob = box(name, [2 * v for v in size], mat=M_COL, parent=parent, coll=C_COL)
+    elif g["type"] == "plane":
+        ob = box(name, (2 * size[0], 2 * size[1], 0.0), mat=M_COL, parent=parent, coll=C_COL)
+    elif g["type"] == "sphere":
+        ob = sphere(name, (0, 0, 0), size[0], M_COL, parent=parent, coll=C_COL, segs=24)
+    elif g["type"] == "cylinder":
+        ob = cylinder(name, (0, 0, -size[1]), (0, 0, size[1]), size[0], M_COL, parent, coll=C_COL)
+    elif g["type"] == "capsule":
+        ob = capsule(name, (0, 0, -size[1]), (0, 0, size[1]), size[0], M_COL, parent, coll=C_COL)
+    else:
+        raise SystemExit(f"unsupported geom type {g['type']}")
+    set_pose(ob, g["pos"], g["quat_wxyz"])
+    ob["mj_geom"] = g["name"]
+    ob["mj_type"] = g["type"]
+    ob["mj_size"] = size
+    ob.hide_render = True
+    return ob
+
+
 for b in L["bodies"]:
     parent = body_nodes.get(b["name"], static)
     for g in b["geoms"]:
-        if not g["collides"]:
-            continue
-        name, size = f"COL_{g['name']}", g["size"]
-        if g["type"] == "box":
-            ob = box(name, [2 * s for s in size], mat=M_COL, parent=parent, coll=C_COL)
-        elif g["type"] == "plane":
-            ob = box(name, (2 * size[0], 2 * size[1], 0.0), mat=M_COL, parent=parent, coll=C_COL)
-        elif g["type"] == "sphere":
-            ob = sphere(name, (0, 0, 0), size[0], M_COL, parent=parent, coll=C_COL, segs=24)
-        elif g["type"] == "cylinder":
-            ob = cylinder(name, (0, 0, -size[1]), (0, 0, size[1]), size[0], M_COL, parent, coll=C_COL)
-        elif g["type"] == "capsule":
-            ob = capsule(name, (0, 0, -size[1]), (0, 0, size[1]), size[0], M_COL, parent, coll=C_COL)
-        else:
-            raise SystemExit(f"unsupported geom type {g['type']}")
-        set_pose(ob, g["pos"], g["quat_wxyz"])
-        ob["mj_geom"] = g["name"]
-        ob["mj_type"] = g["type"]
-        ob["mj_size"] = size
-        ob.hide_render = True
+        if g["collides"]:
+            col_node(g, parent)
     for j in b["joints"]:
         ob = empty(f"JNT_{j['name']}", parent=parent, coll=C_JNT,
                    display="SINGLE_ARROW" if j["type"] != "free" else "PLAIN_AXES", size=0.05)
@@ -353,10 +365,14 @@ if S["stage"] == "bridge":
     by = bars["gap"] / 2 + r
     half = bars["length"] / 2
     for name, y in (("Front", -by), ("Back", by)):
-        cylinder(f"VIS_Bar_{name}", (-half, y, bars["height"]), (half, y, bars["height"]), r, M_PINK, static, segs=40)
+        # the bar gap is tunable in experiment mode: these nodes follow their geom (D16)
+        bar = cylinder(f"VIS_Bar_{name}", (-half, y, bars["height"]), (half, y, bars["height"]), r, M_PINK, static,
+                       segs=40)
+        bar["follows_geom"] = f"bar_{name.lower()}"
         for sx in (-1, 1):
-            cylinder(f"VIS_Bar_{name}_Cap_{'L' if sx < 0 else 'R'}", (sx * (half - 0.03), y, bars["height"]),
-                     (sx * (half + 0.0), y, bars["height"]), r + 0.002, M_CHROME, static, segs=40)
+            cap = cylinder(f"VIS_Bar_{name}_Cap_{'L' if sx < 0 else 'R'}", (sx * (half - 0.03), y, bars["height"]),
+                           (sx * (half + 0.0), y, bars["height"]), r + 0.002, M_CHROME, static, segs=40)
+            cap["follows_geom"] = f"bar_{name.lower()}"
     for b in L["bodies"][0]["geoms"]:
         if b["name"].startswith("stand_"):
             sx, sy, sz = (2 * v for v in b["size"])
@@ -407,12 +423,68 @@ for i in (1, 2, 3):
     box(f"{n}_Hook", (0.012, 0.016, d.length + 0.006), center=(p0 + p1) / 2, rot=hook_rot, mat=M_ALU, parent=f, bevel=0.003)
     capsule(f"{n}_Tip", p1 + d.normalized() * -0.004, p1, claw["tip_radius"] + 0.001, M_DARK, f)
 
+def plush_visual(tag, kind, parts, parent):
+    """Plush toy around its collision parts (+1 mm of fluff), face toward -Y."""
+    P = {p["name"]: p for p in parts}
+    fur, light = (M_BEAR, M_BEAR_LIGHT) if kind == "bear" else (M_BUNNY, M_BUNNY_WHITE)
+    for p in parts:
+        mat = M_BUNNY_WHITE if (kind == "bunny" and p["name"] == "tail") else fur
+        if p["type"] == "sphere":
+            sphere(f"{tag}_{p['name'].title()}", p["p0"], p["radius"] + 0.001, mat, parent, segs=28)
+        else:
+            capsule(f"{tag}_{p['name'].title()}", p["p0"], p["p1"], p["radius"] + 0.001, mat, parent, segs=20)
+    h = P["head"]
+    hx, hy, hz = h["p0"]
+    hr = h["radius"]
+    for k, sx in enumerate((-1, 1)):
+        sphere(f"{tag}_Eye_{k + 1}", (hx + sx * hr * 0.38, hy - hr * 0.88, hz + hr * 0.16), 0.0055, M_EYE, parent,
+               segs=14)
+    if kind == "bear":
+        sphere(f"{tag}_Muzzle", (hx, hy - hr * 0.8, hz - hr * 0.28), hr * 0.42, light, parent, scale=(1.0, 0.7, 0.8))
+        sphere(f"{tag}_Nose", (hx, hy - hr * 1.07, hz - hr * 0.13), 0.0065, M_EYE, parent, scale=(1.3, 1.0, 0.9),
+               segs=14)
+        for side in ("l", "r"):
+            e = P[f"ear_{side}"]
+            ex, ey, ez = e["p0"]
+            sphere(f"{tag}_Ear_Inner_{side.upper()}", (ex, ey - e["radius"] * 0.6, ez), e["radius"] * 0.62, light,
+                   parent, scale=(1.0, 0.45, 1.0), segs=16)
+            leg = P[f"leg_{side}"]
+            lx, ly, lz = leg["p1"]
+            sphere(f"{tag}_Pad_{side.upper()}", (lx, ly - leg["radius"] * 0.9, lz), leg["radius"] * 0.72, light,
+                   parent, scale=(1.0, 0.4, 1.0), segs=16)
+        bx, by, bz = P["body"]["p0"]
+        br = P["body"]["radius"]
+        sphere(f"{tag}_Belly", (bx, by - br * 0.72, bz - br * 0.05), br * 0.6, light, parent, scale=(1.0, 0.45, 1.1))
+        # a ribbon bow at the neck
+        neck = (hx, hy - hr * 0.62, hz - hr * 0.86)
+        for k, sx in enumerate((-1, 1)):
+            sphere(f"{tag}_Bow_{k + 1}", (neck[0] + sx * 0.012, neck[1], neck[2]), 0.011, M_RIBBON, parent,
+                   scale=(1.0, 0.5, 0.7), segs=16)
+        sphere(f"{tag}_Bow_Knot", neck, 0.0055, M_RIBBON, parent, segs=12)
+    else:
+        sphere(f"{tag}_Nose", (hx, hy - hr * 1.0, hz - hr * 0.12), 0.005, M_NOSE_PINK, parent, segs=14)
+        for k, sx in enumerate((-1, 1)):
+            sphere(f"{tag}_Cheek_{k + 1}", (hx + sx * hr * 0.55, hy - hr * 0.78, hz - hr * 0.2), hr * 0.18, M_BLUSH,
+                   parent, scale=(1.0, 0.35, 0.7), segs=14)
+        for side in ("l", "r"):
+            e = P[f"ear_{side}"]
+            d = Vector((0, -e["radius"] * 0.55, 0))
+            capsule(f"{tag}_Ear_Inner_{side.upper()}", Vector(e["p0"]) + d, Vector(e["p1"]) + d, e["radius"] * 0.6,
+                    M_NOSE_PINK, parent, segs=14)
+        bx, by, bz = P["body"]["p1"]
+        sphere(f"{tag}_Belly", (bx, by - 0.02, bz - 0.012), 0.022, light, parent, scale=(1.0, 0.5, 1.2))
+
+
+TEMPLATES = L.get("plush_templates", {})
 for pid in L["prizes"]:
     node = body_nodes[pid]
     spec = next(p for p in S["prizes"] if p["id"] == pid)
     tag = "VIS_Prize_" + pid.split("_")[-1]
     sx, sy, sz = spec["size"]
-    if spec["shape"] == "box":
+    if spec["shape"] == "plush":
+        node["mj_kind"] = spec["kind"]
+        plush_visual(f"VIS_Prize_{pid}", spec["kind"], TEMPLATES[spec["kind"]]["parts"], node)
+    elif spec["shape"] == "box":
         box(tag, (sx, sy, sz), mat=M_PRIZE_BOX, parent=node, bevel=0.004)
         box(f"{tag}_Lid", (sx + 0.001, sy + 0.001, 0.02), center=(0, 0, sz / 2 - 0.0099), mat=M_PRIZE_BOX_TOP, parent=node)
         box(f"{tag}_Ribbon_X", (sx + 0.002, 0.018, sz + 0.002), mat=M_RIBBON, parent=node)
@@ -428,6 +500,17 @@ for pid in L["prizes"]:
             sphere(f"{tag}_Wing_{k + 1}", (s * r * 0.9, 0, -0.005), 0.016, M_PLUSH_YELLOW, node, scale=(0.5, 1.0, 1.2))
     else:
         cylinder(tag, (0, 0, -sz / 2), (0, 0, sz / 2), sx / 2, M_PRIZE_CYL, node, segs=40)
+
+# ------------------------------------------------- plush templates
+# One copy of every plush kind at the origin, not part of the stage: the client
+# clones it for a plush dropped into the machine at run time.
+for kind, tpl in sorted(TEMPLATES.items()):
+    root_t = empty(tpl["node"], coll=C_BODY, display="SPHERE", size=0.02)
+    root_t["template_kind"] = kind
+    root_t.location = (0.0, 0.0, -1.0)  # out of sight in Blender; the client poses clones itself
+    plush_visual(f"VIS_{tpl['node']}", kind, tpl["parts"], root_t)
+    for g in tpl["geoms"]:
+        col_node(g, root_t)
 
 # ------------------------------------------------------------------ save
 bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND, compress=True)

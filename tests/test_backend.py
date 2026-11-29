@@ -110,3 +110,59 @@ def test_rate_limit(client):
         for i in range(120):
             ws.send_text(json.dumps({"type": "get_state"}))
         recv_until(ws, is_event("input_rejected") , limit=8000)
+
+
+def test_hello_lists_tunables_and_state_has_timer(client):
+    with client.websocket_connect("/ws?stage=bridge") as ws:
+        hello = json.loads(ws.receive_text())
+        assert {t["path"] for t in hello["tunables"]} >= {"bars.gap", "claw.max_torque"}
+        st = recv_until(ws, lambda m: m.get("type") == "state")
+        assert st["timer"]["aim_remaining"] is None and st["sim"] == {"paused": False, "speed": 1.0}
+        ws.send_text(json.dumps({"type": "coin_insert", "request_id": "c-1"}))
+        st = recv_until(ws, lambda m: m.get("type") == "state" and m["phase"] == "AIM")
+        assert 0 < st["timer"]["aim_remaining"] <= st["timer"]["aim_timeout"]
+
+
+def test_pause_step_and_slow_motion_only_in_experiment_mode(client):
+    with client.websocket_connect("/ws?stage=bridge") as ws:
+        json.loads(ws.receive_text())
+        ws.send_text(json.dumps({"type": "sim_control", "pause": True}))
+        assert recv_until(ws, is_event("input_rejected"))["reason"] == "experiment_only"
+        ws.send_text(json.dumps({"type": "set_mode", "mode": "experiment"}))
+        recv_until(ws, is_event("mode_changed"))
+        ws.send_text(json.dumps({"type": "sim_control", "step": 1}))
+        assert recv_until(ws, is_event("input_rejected"))["reason"] == "pause_first"
+        ws.send_text(json.dumps({"type": "sim_control", "pause": True}))
+        recv_until(ws, is_event("sim_control"))
+        t0 = recv_until(ws, lambda m: m.get("type") == "state" and m["sim"]["paused"])["time"]
+        time.sleep(0.2)
+        assert recv_until(ws, lambda m: m.get("type") == "state")["time"] == t0  # the clock stopped
+        ws.send_text(json.dumps({"type": "sim_control", "step": 5}))
+        st = recv_until(ws, lambda m: m.get("type") == "state" and m["time"] > t0)
+        assert st["time"] == pytest.approx(t0 + 5 * 0.02, abs=1e-6)
+        assert "contacts" in st and "com" in st
+        ws.send_text(json.dumps({"type": "sim_control", "speed": 0.3}))
+        assert recv_until(ws, is_event("input_rejected"))["reason"] == "invalid_sim_control"
+        ws.send_text(json.dumps({"type": "sim_control", "pause": False, "speed": 0.25}))
+        ack = recv_until(ws, is_event("sim_control"))
+        assert ack == {"type": "event", "event": "sim_control", "paused": False, "speed": 0.25}
+        # back to the game: always real time
+        ws.send_text(json.dumps({"type": "set_mode", "mode": "game"}))
+        recv_until(ws, is_event("mode_changed"))
+        st = recv_until(ws, lambda m: m.get("type") == "state" and m["mode"] == "game")
+        assert st["sim"] == {"paused": False, "speed": 1.0}
+
+
+def test_drop_in_a_plush_over_the_wire(client):
+    with client.websocket_connect("/ws?stage=plush") as ws:
+        hello = json.loads(ws.receive_text())
+        assert {k["kind"] for k in hello["plush_kinds"]} == {"bear", "bunny"} and hello["max_prizes"] >= 8
+        st = recv_until(ws, lambda m: m.get("type") == "state")
+        assert st["prize_kinds"] == {"bear_001": "bear", "bear_002": "bear", "bunny_001": "bunny", "bunny_002": "bunny"}
+        ws.send_text(json.dumps({"type": "add_prize", "kind": "bunny", "pos": [0.0, 0.0]}))
+        added = recv_until(ws, is_event("prize_added"))
+        assert added["id"] == "bunny_003"
+        st = recv_until(ws, lambda m: m.get("type") == "state" and "bunny_003" in m["prize_kinds"])
+        assert "bunny_003" in {b["id"] for b in st["bodies"]} and st["stage"] == "plush"
+        ws.send_text(json.dumps({"type": "add_prize", "kind": "bear", "pos": [-0.3, -0.25]}))
+        assert recv_until(ws, is_event("input_rejected"))["reason"] == "over_exit"

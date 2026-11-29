@@ -26,7 +26,10 @@ from xml.sax.saxutils import quoteattr
 
 import numpy as np
 
+from . import plush
 from .scenario import Prize, Scenario
+
+PLUSH_RGBA = {"bear": "0.72 0.5 0.32 1", "bunny": "0.97 0.78 0.85 1"}
 
 FINGER_AZIMUTHS_DEG = (0.0, 120.0, 240.0)
 N_FINGERS = 3
@@ -99,6 +102,37 @@ def _prize_geom(prize: Prize, friction: str) -> str:
         return f'<geom name={name} class="col" type="cylinder" size="{size}" rgba="0.95 0.55 0.65 1"/>'
     size = _f(prize.size[0] / 2)
     return f'<geom name={name} class="col" type="sphere" size="{size}" rgba="0.95 0.75 0.3 1"/>'
+
+
+def prize_geom_names(prize: Prize) -> list[str]:
+    """Collision geom names of a prize (one for simple shapes, one per part for a plush)."""
+    if prize.shape == "plush":
+        return [f"{prize.id}_col_{p.name}" for p in plush.kind(prize.kind).parts]
+    return [f"{prize.id}_col"]
+
+
+def _prize_body_xml(p: Prize, friction: str) -> str:
+    """Inertial and geoms of one prize body."""
+    if p.shape != "plush":
+        return (
+            f'<inertial pos="{_f(*p.com_offset)}" mass="{_f(p.mass)}" diaginertia="{_f(*prize_inertia(p))}"/>\n'
+            f"      {_prize_geom(p, friction)}\n"
+            f'      <site name={quoteattr("SITE_" + p.id + "_com")} pos="{_f(*p.com_offset)}" size="0.006" '
+            f'group="4" rgba="0.8 0.2 0.2 1"/>'
+        )
+    k = plush.kind(p.kind)
+    mp = plush.mass_properties(p.kind, p.mass)
+    com = [a + b for a, b in zip(mp["ipos"], p.com_offset)]
+    # the explicit inertial is what MuJoCo computed from the part masses; the
+    # geoms themselves carry no mass, so nothing is counted twice
+    geoms = plush.geom_xml(k, p.id, p.mass, friction, PLUSH_RGBA[k.name], with_mass=False)
+    return (
+        f'<inertial pos="{_f(*com)}" quat="{_f(*mp["iquat"])}" mass="{_f(p.mass)}" '
+        f'diaginertia="{_f(*mp["inertia"])}"/>\n      '
+        + "\n      ".join(geoms)
+        + f'\n      <site name={quoteattr("SITE_" + p.id + "_com")} pos="{_f(*com)}" size="0.006" '
+        f'group="4" rgba="0.8 0.2 0.2 1"/>'
+    )
 
 
 def build_mjcf(scenario: Scenario) -> str:
@@ -260,9 +294,7 @@ def build_mjcf(scenario: Scenario) -> str:
             f"""
     <body name={quoteattr(p.id)} pos="{_f(*p.pos)}" quat="{_f(*quat)}">
       <freejoint name={quoteattr(p.id + '_free')}/>
-      <inertial pos="{_f(*p.com_offset)}" mass="{_f(p.mass)}" diaginertia="{_f(*prize_inertia(p))}"/>
-      {_prize_geom(p, multi_prize_friction)}
-      <site name={quoteattr('SITE_' + p.id + '_com')} pos="{_f(*p.com_offset)}" size="0.006" group="4" rgba="0.8 0.2 0.2 1"/>
+      {_prize_body_xml(p, multi_prize_friction)}
     </body>"""
         )
 
@@ -270,20 +302,24 @@ def build_mjcf(scenario: Scenario) -> str:
     contacts: list[str] = []
     claw_bodies = ["claw_head"] + [f"finger_{i}" for i in range(1, N_FINGERS + 1)]
     for p in s.prizes:
-        pg = f"{p.id}_col"
+        scale = plush.kind(p.kind).friction_scale if p.shape == "plush" else 1.0
         for body in ["world", *claw_bodies]:
             contacts.append(f'<exclude body1={quoteattr(p.id)} body2="{body}"/>')
-        for role, names, mu in (
-            ("floor", groups.floor, fr.prize_floor),
-            ("wall", groups.walls, fr.prize_wall),
-            ("bar", groups.bars, fr.prize_bar),
-            ("claw", groups.claw, fr.prize_claw),
-        ):
-            for g in names:
-                contacts.append(
-                    f'<pair name={quoteattr(f"{p.id}__{g}")} geom1={quoteattr(pg)} geom2="{g}" condim="4" '
-                    f'friction="{_f(mu, mu, fr.torsional, fr.rolling, fr.rolling)}"/>'
-                )
+        names_ = prize_geom_names(p)
+        for pg in names_:
+            tag = p.id if len(names_) == 1 else pg
+            for role, names, mu in (
+                ("floor", groups.floor, fr.prize_floor),
+                ("wall", groups.walls, fr.prize_wall),
+                ("bar", groups.bars, fr.prize_bar),
+                ("claw", groups.claw, fr.prize_claw),
+            ):
+                mu = mu * scale
+                for g in names:
+                    contacts.append(
+                        f'<pair name={quoteattr(f"{tag}__{g}")} geom1={quoteattr(pg)} geom2="{g}" condim="4" '
+                        f'friction="{_f(mu, mu, fr.torsional, fr.rolling, fr.rolling)}"/>'
+                    )
 
     # -------------------------------------------------------------- actuators
     acts = [

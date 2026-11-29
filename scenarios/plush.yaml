@@ -1,0 +1,32 @@
+# Plush stage (spec §3): plush toys sitting on a flat deck with a front-left
+# chute. Two kinds (crane_sim/plush.py): the bear is fairly stable in the
+# claw; the bunny is top-heavy and slippery, and slips out more often.
+# Each plush is a rigid cluster of spheres and capsules (first approximation;
+# soft or jointed plush is later work). More plush can be dropped in from the
+# client while the machine is idle (add_prize).
+name: plush
+version: 1
+stage: flat
+description: Plush toys on a flat deck - a fairly stable bear and a top-heavy, slippery bunny.
+deck:
+  height: 0.30
+  chute_x: [-0.39, -0.17]
+  chute_y: [-0.315, -0.11]
+prizes:
+  - {id: bear_001, shape: plush, kind: bear, mass: 0.14, pos: [0.02, 0.13, 0.3445], euler_deg: [0, 0, 10]}
+  - {id: bear_002, shape: plush, kind: bear, mass: 0.14, pos: [0.21, -0.06, 0.3445], euler_deg: [0, 0, -25]}
+  - {id: bunny_001, shape: plush, kind: bunny, mass: 0.12, pos: [0.08, -0.07, 0.3425], euler_deg: [0, 0, 15]}
+  - {id: bunny_002, shape: plush, kind: bunny, mass: 0.12, pos: [0.20, 0.15, 0.3425], euler_deg: [0, 0, -10]}
+friction:
+  prize_claw: 0.6
+  prize_floor: 0.5
+  prize_prize: 0.6
+claw:
+  # weaker than the default 0.15 N·m: with 0.15 the bear was won by 68 % of
+  # well-aimed plays (scripts/plush_difficulty.py, D18)
+  max_torque: 0.10
+  home: [-0.27, -0.21]
+drop_zone:
+  x: [-0.39, -0.17]
+  y: [-0.315, -0.11]
+  z_boundary: 0.25

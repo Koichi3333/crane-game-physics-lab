@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mjToGltfQuat, mjToGltfVec } from "./coords";
-import type { Pose } from "./interp";
+import type { Contact, Pose } from "./interp";
 
 export interface ManifestBody {
   id: string;
@@ -12,6 +12,14 @@ export interface ManifestBody {
   origin_offset: number[];
   visual_nodes: string[];
   collision_nodes: string[];
+  kind?: string;
+}
+
+/** A plush kind the client clones for a plush dropped in at run time. */
+export interface PrizeTemplate {
+  kind: string;
+  node: string;
+  visual_nodes: string[];
 }
 
 export interface Manifest {
@@ -22,7 +30,16 @@ export interface Manifest {
   static_node: string;
   bodies: ManifestBody[];
   stretch: { node: string; from_body: string; to_body: string; unit_length: number }[];
+  collision_geoms: { node: string; geom: string; body: string }[];
+  /** static visual nodes that move with a tunable geom (bar gap) */
+  static_follow?: { node: string; geom: string }[];
+  prize_templates?: PrizeTemplate[];
 }
+
+/** Force arrows: metres of arrow per newton, and the longest arrow drawn. */
+export const FORCE_SCALE = 0.04;
+const MAX_ARROW = 0.3;
+const MAX_CONTACTS = 48;
 
 export type CameraView = "front" | "side" | "top" | "free";
 
@@ -42,6 +59,16 @@ export class StageView {
   private collision?: THREE.Object3D;
   private bodyNodes = new Map<string, THREE.Object3D[]>();
   private stretch: { node: THREE.Object3D; from: string; to: string; unit: number }[] = [];
+  /** nodes that follow a static geom, with their exported positions */
+  private followers = new Map<string, { node: THREE.Object3D; base: THREE.Vector3 }[]>();
+  private overlay = new THREE.Group();
+  private arrows: THREE.ArrowHelper[] = [];
+  private points: THREE.Mesh[] = [];
+  private comMarkers = new Map<string, THREE.Mesh>();
+  /** template roots per plush kind (hidden), and the clones made from them */
+  private templates = new Map<string, { vis: THREE.Object3D; col?: THREE.Object3D }>();
+  private clones = new Map<string, THREE.Object3D[]>();
+  private readonly raycaster = new THREE.Raycaster();
   view: CameraView = "front";
 
   constructor(private readonly container: HTMLElement) {
@@ -59,6 +86,22 @@ export class StageView {
     const key = new THREE.DirectionalLight(0xffffff, 1.2);
     key.position.set(1.2, 2.5, 1.8);
     this.scene.add(key);
+
+    this.overlay.renderOrder = 10;
+    this.scene.add(this.overlay);
+    const pointGeo = new THREE.SphereGeometry(0.005, 10, 8);
+    const pointMat = new THREE.MeshBasicMaterial({ color: 0xff3355, depthTest: false });
+    for (let i = 0; i < MAX_CONTACTS; i++) {
+      const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.1, 0xffd21f);
+      for (const m of [arrow.line.material, arrow.cone.material] as THREE.Material[]) m.depthTest = false;
+      arrow.renderOrder = 10;
+      const pt = new THREE.Mesh(pointGeo, pointMat);
+      pt.renderOrder = 11;
+      arrow.visible = pt.visible = false;
+      this.arrows.push(arrow);
+      this.points.push(pt);
+      this.overlay.add(arrow, pt);
+    }
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -97,6 +140,17 @@ export class StageView {
     this.collision.visible = false;
     this.scene.add(this.visual, this.collision);
 
+    this.templates.clear();
+    this.clones.clear();
+    for (const t of manifest.prize_templates ?? []) {
+      const vis = this.visual.getObjectByName(t.node);
+      const col = this.collision.getObjectByName(t.node);
+      if (!vis) continue;
+      vis.visible = false;
+      if (col) col.visible = false;
+      this.templates.set(t.kind, { vis, col });
+    }
+
     this.bodyNodes.clear();
     for (const b of manifest.bodies) {
       const nodes = [this.visual, this.collision]
@@ -105,9 +159,65 @@ export class StageView {
       if (!nodes.length) throw new Error(`manifest body ${b.id}: node ${b.node} missing from the GLB`);
       this.bodyNodes.set(b.id, nodes);
     }
+    this.followers.clear();
+    for (const g of manifest.collision_geoms) {
+      if (g.body !== "world") continue;
+      const n = this.collision.getObjectByName(g.node);
+      if (n) this.followers.set(g.geom, [{ node: n, base: n.position.clone() }]);
+    }
+    for (const f of manifest.static_follow ?? []) {
+      const n = this.visual.getObjectByName(f.node);
+      if (n) this.followers.get(f.geom)?.push({ node: n, base: n.position.clone() });
+    }
+    for (const m of this.comMarkers.values()) this.overlay.remove(m);
+    this.comMarkers.clear();
+    this.setContacts(undefined);
     this.stretch = manifest.stretch
       .map((s) => ({ node: this.visual!.getObjectByName(s.node)!, from: s.from_body, to: s.to_body, unit: s.unit_length }))
       .filter((s) => !!s.node);
+  }
+
+  /**
+   * Make sure every plush in the machine has nodes: a plush dropped in at run
+   * time is not in the exported scene, so it is cloned from its kind's
+   * template. Clones of plush that are gone (stage reset) are removed.
+   */
+  syncPrizes(kinds: Record<string, string>): void {
+    for (const [id, nodes] of this.clones) {
+      if (kinds[id]) continue;
+      for (const n of nodes) n.removeFromParent();
+      this.clones.delete(id);
+      this.bodyNodes.delete(id);
+    }
+    for (const [id, kind] of Object.entries(kinds)) {
+      if (this.bodyNodes.has(id)) continue;
+      const t = this.templates.get(kind);
+      if (!t || !this.visual) continue;
+      const nodes: THREE.Object3D[] = [];
+      const vis = t.vis.clone(true);
+      vis.name = `CLONE_${id}`;
+      vis.visible = true;
+      this.visual.add(vis);
+      nodes.push(vis);
+      if (t.col && this.collision) {
+        const col = t.col.clone(true);
+        col.visible = true;
+        this.collision.add(col);
+        nodes.push(col);
+      }
+      this.clones.set(id, nodes);
+      this.bodyNodes.set(id, nodes);
+    }
+  }
+
+  /** MuJoCo (x, y) where a click hits the horizontal plane at height ``zMj``. */
+  pickPlane(clientX: number, clientY: number, zMj: number): [number, number] | undefined {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -zMj); // glTF Y is MuJoCo Z
+    const hit = this.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
+    return hit ? [hit.x, -hit.z] : undefined;
   }
 
   applyPoses(poses: Map<string, Pose>): void {
@@ -125,6 +235,58 @@ export class StageView {
       const a = poses.get(s.from);
       const b = poses.get(s.to);
       if (a && b) s.node.scale.set(1, Math.max(1e-3, (a.pos[2] - b.pos[2]) / s.unit), 1);
+    }
+  }
+
+  /** Move static geoms (and the visuals that follow them) by MuJoCo-frame offsets. */
+  setGeomOffsets(offsets: Record<string, number[]> | undefined): void {
+    for (const [geom, nodes] of this.followers) {
+      const d = mjToGltfVec(offsets?.[geom] ?? [0, 0, 0]);
+      for (const { node, base } of nodes) node.position.set(base.x + d[0], base.y + d[1], base.z + d[2]);
+    }
+  }
+
+  /** Contact points and force arrows (experiment view); undefined hides them. */
+  setContacts(contacts: Contact[] | undefined): void {
+    const list = contacts ?? [];
+    for (let i = 0; i < this.arrows.length; i++) {
+      const c = list[i];
+      const arrow = this.arrows[i];
+      const pt = this.points[i];
+      if (!c) {
+        arrow.visible = pt.visible = false;
+        continue;
+      }
+      const p = mjToGltfVec(c.pos);
+      const f = new THREE.Vector3(...mjToGltfVec(c.force));
+      const len = Math.min(MAX_ARROW, f.length() * FORCE_SCALE);
+      pt.position.set(p[0], p[1], p[2]);
+      pt.visible = true;
+      arrow.visible = len > 0.004;
+      if (arrow.visible) {
+        arrow.position.set(p[0], p[1], p[2]);
+        arrow.setDirection(f.normalize());
+        arrow.setLength(len, Math.min(0.02, len * 0.35), Math.min(0.012, len * 0.2));
+      }
+    }
+  }
+
+  /** Centre-of-mass markers per prize (experiment view); undefined hides them. */
+  setCentresOfMass(com: Record<string, number[]> | undefined): void {
+    for (const [id, m] of this.comMarkers) m.visible = !!com?.[id];
+    for (const [id, pos] of Object.entries(com ?? {})) {
+      let m = this.comMarkers.get(id);
+      if (!m) {
+        m = new THREE.Mesh(
+          new THREE.SphereGeometry(0.009, 16, 12),
+          new THREE.MeshBasicMaterial({ color: 0x1fb6ff, depthTest: false }),
+        );
+        m.renderOrder = 12;
+        this.overlay.add(m);
+        this.comMarkers.set(id, m);
+      }
+      m.position.set(...mjToGltfVec(pos));
+      m.visible = true;
     }
   }
 

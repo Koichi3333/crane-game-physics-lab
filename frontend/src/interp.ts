@@ -26,6 +26,39 @@ export interface StateMsg {
   last_seq: number;
   connected: boolean;
   lag_ms?: number;
+  /** countdowns in simulation seconds; null when not running */
+  timer?: { aim_timeout: number; aim_remaining: number | null; disconnect_remaining: number | null };
+  /** current value of every tunable parameter (dotted path -> value) */
+  params?: Record<string, number | number[]>;
+  /** MuJoCo-frame translation of static geoms moved by a parameter (bar gap) */
+  geom_offsets?: Record<string, number[]>;
+  sim?: { paused: boolean; speed: number };
+  /** plush id -> kind, for every plush in the machine (dropped-in ones included) */
+  prize_kinds?: Record<string, string>;
+  max_prizes?: number;
+  /** experiment mode only */
+  contacts?: Contact[];
+  com?: Record<string, number[]>;
+}
+
+export interface Contact {
+  body: string;
+  other: string;
+  pos: number[];
+  /** force on `body` from `other`, world frame, N */
+  force: number[];
+}
+
+export interface Tunable {
+  path: string;
+  label: string;
+  group: string;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  size: number;
+  default: number | number[];
 }
 
 export interface Pose {
@@ -67,12 +100,29 @@ export class StateBuffer {
     this.states = [];
   }
 
-  /** Simulation time to render at the given wall time (a little behind the newest state). */
+  /** Simulation time to render at the given wall time (a little behind the newest state).
+   *
+   * The simulation clock runs at ``sim.speed`` times the wall clock and stops
+   * while paused (experiment mode), so both the extrapolation and the delay
+   * are scaled by that rate: a paused stage shows its newest state exactly. */
   renderTime(nowWallSeconds: number): number | undefined {
     const last = this.states[this.states.length - 1];
     if (!last) return undefined;
-    const extrapolated = last.state.time + Math.min(nowWallSeconds - last.recv, 0.25);
-    return extrapolated - this.delay;
+    const sim = last.state.sim;
+    const rate = sim?.paused ? 0 : (sim?.speed ?? 1);
+    const extrapolated = last.state.time + Math.min(nowWallSeconds - last.recv, 0.25) * rate;
+    return extrapolated - this.delay * rate;
+  }
+
+  /** The newest buffered state at or before simulation time ``t`` (for contact overlays,
+   * so they stay in step with the interpolated bodies). */
+  stateAt(t: number): StateMsg | undefined {
+    let found = this.states[0]?.state;
+    for (const { state } of this.states) {
+      if (state.time <= t + 1e-9) found = state;
+      else break;
+    }
+    return found;
   }
 
   /** Interpolated poses at simulation time ``t`` (clamped to the buffered range). */

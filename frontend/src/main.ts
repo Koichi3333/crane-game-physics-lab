@@ -8,8 +8,9 @@
  */
 import "./style.css";
 import { Sfx } from "./audio";
+import { changedParams, countdownSeconds, formatValue, isUrgent } from "./hud";
 import { combine, keyDirection, newCoinRequestId, InputSequencer, type Direction } from "./input";
-import { StateBuffer, type StateMsg } from "./interp";
+import { StateBuffer, type StateMsg, type Tunable } from "./interp";
 import { Connection, type Message } from "./net";
 import { StageView, type CameraView, type Manifest } from "./scene";
 
@@ -19,13 +20,17 @@ interface Settings {
   view: CameraView;
   sound: boolean;
   showCollision: boolean;
+  showContacts: boolean;
+  showCom: boolean;
   lifetimeWon: number;
 }
 const SETTINGS_KEY = "cpl.settings.v1";
 const SESSION_KEY = "cpl.session";
 
 function loadSettings(): Settings {
-  const base: Settings = { stage: null, view: "front", sound: true, showCollision: false, lifetimeWon: 0 };
+  const base: Settings = {
+    stage: null, view: "front", sound: true, showCollision: false, showContacts: true, showCom: true, lifetimeWon: 0,
+  };
   try {
     return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") };
   } catch {
@@ -82,6 +87,25 @@ const el = {
   showCol: $<HTMLInputElement>("#show-col"),
   sound: $<HTMLInputElement>("#sound"),
   conn: $("#conn"),
+  timer: $("#timer"),
+  timerValue: $("#timer-value"),
+  timerFill: $("#timer-fill"),
+  pausedBadge: $("#paused-badge"),
+  expPanel: $("#exp-panel"),
+  pause: $<HTMLButtonElement>("#pause"),
+  step: $<HTMLButtonElement>("#step"),
+  speed: $<HTMLSelectElement>("#speed"),
+  showContacts: $<HTMLInputElement>("#show-contacts"),
+  showCom: $<HTMLInputElement>("#show-com"),
+  contactSummary: $("#contact-summary"),
+  params: $("#params"),
+  apply: $<HTMLButtonElement>("#apply"),
+  defaults: $<HTMLButtonElement>("#defaults"),
+  stockKind: $<HTMLSelectElement>("#stock-kind"),
+  stockRandom: $<HTMLButtonElement>("#stock-random"),
+  stockPick: $<HTMLButtonElement>("#stock-pick"),
+  stockInfo: $("#stock-info"),
+  viewport: $("#viewport"),
 };
 
 const view = new StageView($("#viewport"));
@@ -91,6 +115,8 @@ const seq = new InputSequencer();
 sfx.enabled = settings.sound;
 el.sound.checked = settings.sound;
 el.showCol.checked = settings.showCollision;
+el.showContacts.checked = settings.showContacts;
+el.showCom.checked = settings.showCom;
 
 function toast(text: string, kind: "" | "win" | "warn" = "", ms = 2600): void {
   const t = document.createElement("div");
@@ -117,6 +143,13 @@ const REASONS: Record<string, string> = {
   only_when_idle: "Only possible while the machine is idle.",
   params_locked_in_game_mode: "Parameters can only be changed in experiment mode.",
   rate_limited: "Too many inputs.",
+  experiment_only: "Pause, step and slow motion are available in experiment mode.",
+  pause_first: "Pause the simulation before stepping.",
+  machine_full: "The machine is full. Reset the stage to empty it.",
+  over_exit: "Too close to the exit: pick a spot on the play field.",
+  outside_play_field: "Outside the play field: pick a spot inside the glass.",
+  no_room: "No room to drop it there: pick another spot.",
+  invalid_kind: "Unknown plush.",
   stale_seq: "",
 };
 
@@ -158,6 +191,9 @@ async function handleMessage(msg: Message): Promise<void> {
     settings.stage = msg.stage as string;
     saveSettings();
     el.stage.value = settings.stage;
+    buildParamForm((msg.tunables as Tunable[] | undefined) ?? []);
+    buildSpeeds((msg.sim_speeds as number[] | undefined) ?? [1]);
+    buildStockKinds((msg.plush_kinds as { kind: string; label: string; description: string }[] | undefined) ?? []);
     if (msg.stage !== loadedStage) {
       await loadStage(msg.stage as string, msg.manifest as string, msg.scene as { name: string; version: number });
     }
@@ -184,8 +220,13 @@ async function handleMessage(msg: Message): Promise<void> {
   if (msg.type === "event") handleEvent(msg);
 }
 
+const recentEvents: Message[] = [];
+(window as unknown as { __craneEvents?: Message[] }).__craneEvents = recentEvents; // read-only hook for e2e tests
+
 function handleEvent(ev: Message): void {
   const name = ev.event as string;
+  recentEvents.push(ev);
+  if (recentEvents.length > 50) recentEvents.shift();
   switch (name) {
     case "coin_accepted":
       sfx.coin();
@@ -216,6 +257,10 @@ function handleEvent(ev: Message): void {
     case "play_result":
       if (!ev.success) toast("No prize this time. The prize stays where it landed.");
       break;
+    case "prize_added":
+      sfx.click();
+      toast(`${labelOf(ev.kind as string)} dropped into the machine.`);
+      break;
     case "stage_cleared":
       toast("Stage cleared! Reset the stage to restock.", "", 4000);
       break;
@@ -226,26 +271,31 @@ function handleEvent(ev: Message): void {
       toast(`Physics error (${String(ev.reason)}); the stage was reset safely.`, "warn", 5000);
       break;
     case "timeout":
-      if (ev.phase === "AIM") toast("Time is up: dropping the claw.");
+      if (ev.phase === "AIM") toast(ev.reason === "disconnected" ? "Disconnected too long: the claw dropped." : "Time is up: dropping the claw.");
       break;
     case "reconnected":
       toast("Reconnected. Nothing was charged.");
       break;
     case "stage_reset":
       buffer.clear();
+      paramsDirty = false;
       toast("Stage reset to its initial layout.");
       break;
     case "mode_changed":
       buffer.clear();
+      paramsDirty = false;
       toast(ev.mode === "experiment" ? "Experiment mode: free trials, separate counters." : "Game mode");
       break;
     case "stage_changed":
       buffer.clear();
+      paramsDirty = false;
       break;
   }
 }
 
 // ------------------------------------------------------------------- UI
+/** Height (m, MuJoCo) of the plane a "Pick a spot" click is projected onto: the deck / bar level. */
+const PICK_PLANE_Z = 0.32;
 const AUTO_PHASES = new Set(["DESCEND", "CLOSE", "LIFT", "RETURN", "RELEASE", "SETTLE", "RESULT"]);
 
 function updateUi(st: StateMsg): void {
@@ -265,6 +315,13 @@ function updateUi(st: StateMsg): void {
   el.modeExp.classList.toggle("active", exp);
   for (const b of [el.modeGame, el.modeExp, el.reset]) b.disabled = !idle;
   el.stage.disabled = !idle;
+  const count = st.bodies.length - 6; // six claw bodies; the rest are prizes
+  const full = st.max_prizes !== undefined && count >= st.max_prizes;
+  el.stockKind.disabled = el.stockRandom.disabled = el.stockPick.disabled = !idle || full;
+  if (!idle || full) setPicking(false);
+  el.stockInfo.textContent =
+    `${count} prize${count === 1 ? "" : "s"} in the machine` + (st.max_prizes ? ` (at most ${st.max_prizes})` : "") +
+    (idle ? ". Reset the stage to return to its starting contents." : ". Available while the machine is idle.");
 
   let hint: string;
   if (st.phase === "AIM") hint = "Aim with the arrows (or WASD), then press Drop (Space).";
@@ -284,7 +341,167 @@ function updateUi(st: StateMsg): void {
     sfx.setMotor(st.phase === "DESCEND" || st.phase === "LIFT" || st.phase === "RETURN");
     lastPhase = st.phase;
   }
+  updateTimer(st);
+  updateExperiment(st, idle);
+  view.setGeomOffsets(st.geom_offsets);
 }
+
+// ------------------------------------------------------- drop in a plush
+let plushKinds: { kind: string; label: string; description: string }[] = [];
+let picking = false;
+
+function labelOf(kind: string): string {
+  return plushKinds.find((k) => k.kind === kind)?.label ?? kind;
+}
+
+function buildStockKinds(kinds: { kind: string; label: string; description: string }[]): void {
+  plushKinds = kinds;
+  const keep = el.stockKind.value;
+  el.stockKind.replaceChildren(
+    ...kinds.map((k) => {
+      const o = document.createElement("option");
+      o.value = k.kind;
+      o.textContent = k.label;
+      o.title = k.description;
+      return o;
+    }),
+  );
+  if (kinds.some((k) => k.kind === keep)) el.stockKind.value = keep;
+}
+
+function setPicking(on: boolean): void {
+  picking = on;
+  el.stockPick.classList.toggle("active", on);
+  el.stockPick.textContent = on ? "Click in the view…" : "Pick a spot";
+  el.viewport.classList.toggle("picking", on);
+}
+
+function addPrize(pos?: [number, number]): void {
+  sfx.unlock();
+  conn.send({ type: "add_prize", kind: el.stockKind.value, ...(pos ? { pos } : {}) });
+}
+
+// ---------------------------------------------------------------- timer
+let lastTickSecond = -1;
+
+/** AIM countdown from the server's simulation clock (it pauses with the simulation). */
+function updateTimer(st: StateMsg): void {
+  const remaining = st.timer?.aim_remaining;
+  el.timer.hidden = remaining === null || remaining === undefined;
+  if (remaining === null || remaining === undefined) {
+    lastTickSecond = -1;
+    return;
+  }
+  const secs = countdownSeconds(remaining);
+  const urgent = isUrgent(remaining);
+  el.timerValue.textContent = String(secs);
+  el.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, remaining / st.timer!.aim_timeout))})`;
+  el.timer.classList.toggle("urgent", urgent);
+  if (urgent && secs !== lastTickSecond && secs > 0) sfx.tick();
+  lastTickSecond = secs;
+}
+
+// ------------------------------------------------------- experiment tools
+let tunables: Tunable[] = [];
+let paramValues: Record<string, number | number[]> = {};
+let paramsDirty = false;
+const paramInputs = new Map<string, { inputs: HTMLInputElement[]; outputs: HTMLOutputElement[]; row: HTMLElement[] }>();
+
+function buildParamForm(list: Tunable[]): void {
+  tunables = list;
+  paramsDirty = false;
+  paramInputs.clear();
+  el.params.replaceChildren();
+  let group = "";
+  for (const t of list) {
+    if (t.group !== group) {
+      group = t.group;
+      const h = document.createElement("h4");
+      h.textContent = group;
+      el.params.appendChild(h);
+    }
+    const entry = { inputs: [] as HTMLInputElement[], outputs: [] as HTMLOutputElement[], row: [] as HTMLElement[] };
+    const axes = t.size > 1 ? ["x", "y", "z"].slice(0, t.size) : [""];
+    axes.forEach((axis, i) => {
+      const row = document.createElement("label");
+      row.className = "param";
+      const name = document.createElement("span");
+      name.textContent = axis ? `${t.label} ${axis}` : t.label;
+      const out = document.createElement("output");
+      const input = document.createElement("input");
+      Object.assign(input, { type: "range", min: String(t.min), max: String(t.max), step: String(t.step) });
+      input.dataset.path = t.path;
+      input.addEventListener("input", () => {
+        paramsDirty = true;
+        const cur = paramValues[t.path];
+        if (Array.isArray(cur)) cur[i] = Number(input.value);
+        else paramValues[t.path] = Number(input.value);
+        renderParams();
+      });
+      row.append(name, out, input);
+      el.params.appendChild(row);
+      entry.inputs.push(input);
+      entry.outputs.push(out);
+      entry.row.push(row);
+    });
+    paramInputs.set(t.path, entry);
+  }
+  paramValues = Object.fromEntries(list.map((t) => [t.path, structuredClone(t.default)]));
+  renderParams();
+}
+
+function renderParams(): void {
+  for (const t of tunables) {
+    const entry = paramInputs.get(t.path);
+    const v = paramValues[t.path];
+    if (!entry || v === undefined) continue;
+    const vals = Array.isArray(v) ? v : [v];
+    const defs = Array.isArray(t.default) ? t.default : [t.default];
+    vals.forEach((x, i) => {
+      if (document.activeElement !== entry.inputs[i]) entry.inputs[i].value = String(x);
+      entry.outputs[i].textContent = `${formatValue(x, t.step)}${t.unit ? ` ${t.unit}` : ""}`;
+      entry.row[i].classList.toggle("changed", Math.abs(x - defs[i]) > 1e-9);
+    });
+  }
+}
+
+function buildSpeeds(speeds: number[]): void {
+  el.speed.replaceChildren(
+    ...speeds.map((v) => {
+      const o = document.createElement("option");
+      o.value = String(v);
+      o.textContent = `${v}x`;
+      return o;
+    }),
+  );
+}
+
+function updateExperiment(st: StateMsg, idle: boolean): void {
+  const exp = st.mode === "experiment";
+  el.expPanel.hidden = !exp;
+  const paused = !!st.sim?.paused;
+  el.pausedBadge.hidden = !(exp && paused);
+  if (!exp) return;
+  el.pause.textContent = paused ? "Resume" : "Pause";
+  el.pause.classList.toggle("active", paused);
+  el.step.disabled = !paused;
+  if (st.sim && document.activeElement !== el.speed) el.speed.value = String(st.sim.speed);
+  if (!paramsDirty && st.params) {
+    paramValues = structuredClone(st.params);
+    renderParams();
+  }
+  for (const e of paramInputs.values()) for (const i of e.inputs) i.disabled = !idle;
+  el.apply.disabled = el.defaults.disabled = !idle;
+  const contacts = st.contacts ?? [];
+  const maxF = contacts.reduce((m, c) => Math.max(m, Math.hypot(c.force[0], c.force[1], c.force[2])), 0);
+  el.contactSummary.textContent = `${contacts.length} contact${contacts.length === 1 ? "" : "s"}` +
+    (contacts.length ? `, largest force ${maxF.toFixed(2)} N` : "") + ` (arrow: 4 cm per N)`;
+}
+
+function simControl(msg: Record<string, unknown>): void {
+  conn.send({ type: "sim_control", ...msg });
+}
+
 
 // ---------------------------------------------------------------- input
 const heldKeys = new Map<string, Direction>();
@@ -325,11 +542,17 @@ window.addEventListener("keydown", (e) => {
   if (dir) {
     e.preventDefault();
     heldKeys.set(e.code, dir);
+  } else if (e.code === "Escape" && picking) {
+    setPicking(false);
   } else if (e.code === "Space") {
     e.preventDefault();
     if (!e.repeat) drop();
   } else if (e.code === "KeyC" && !e.repeat) {
     insertCoin();
+  } else if (e.code === "KeyP" && !e.repeat && latest?.mode === "experiment") {
+    simControl({ pause: !latest.sim?.paused });
+  } else if (e.code === "KeyN" && latest?.mode === "experiment" && latest.sim?.paused) {
+    simControl({ step: 1 });
   }
 });
 window.addEventListener("keyup", (e) => heldKeys.delete(e.code));
@@ -374,6 +597,38 @@ el.showCol.addEventListener("change", () => {
   saveSettings();
   view.setCollisionVisible(settings.showCollision);
 });
+el.stockRandom.addEventListener("click", () => addPrize());
+el.stockPick.addEventListener("click", () => setPicking(!picking));
+// a click (not a drag of the free camera) on the play field drops the plush there
+let downAt: [number, number] | null = null;
+el.viewport.addEventListener("pointerdown", (e) => {
+  downAt = [e.clientX, e.clientY];
+});
+el.viewport.addEventListener("pointerup", (e) => {
+  if (!picking || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const hit = view.pickPlane(e.clientX, e.clientY, PICK_PLANE_Z);
+  setPicking(false);
+  if (hit) addPrize([Number(hit[0].toFixed(4)), Number(hit[1].toFixed(4))]);
+});
+el.pause.addEventListener("click", () => simControl({ pause: !latest?.sim?.paused }));
+el.step.addEventListener("click", () => simControl({ step: 1 }));
+el.speed.addEventListener("change", () => simControl({ speed: Number(el.speed.value) }));
+el.apply.addEventListener("click", () => {
+  conn.send({ type: "reset", params: changedParams(tunables, paramValues) });
+});
+el.defaults.addEventListener("click", () => {
+  paramValues = Object.fromEntries(tunables.map((t) => [t.path, structuredClone(t.default)]));
+  renderParams();
+  conn.send({ type: "reset", params: {} });
+});
+el.showContacts.addEventListener("change", () => {
+  settings.showContacts = el.showContacts.checked;
+  saveSettings();
+});
+el.showCom.addEventListener("change", () => {
+  settings.showCom = el.showCom.checked;
+  saveSettings();
+});
 el.sound.addEventListener("change", () => {
   settings.sound = el.sound.checked;
   sfx.enabled = settings.sound;
@@ -403,7 +658,15 @@ async function start(): Promise<void> {
   conn.connect();
   const frame = () => {
     const t = buffer.renderTime(performance.now() / 1000);
-    if (t !== undefined) view.applyPoses(buffer.poses(t));
+    if (t !== undefined) {
+      if (latest?.prize_kinds) view.syncPrizes(latest.prize_kinds);
+      view.applyPoses(buffer.poses(t));
+      // overlays from the state being shown, so arrows stay on the interpolated bodies
+      const shown = buffer.stateAt(t);
+      const exp = shown?.mode === "experiment";
+      view.setContacts(exp && settings.showContacts ? shown?.contacts : undefined);
+      view.setCentresOfMass(exp && settings.showCom ? shown?.com : undefined);
+    }
     view.render();
     requestAnimationFrame(frame);
   };

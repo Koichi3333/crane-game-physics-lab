@@ -1,5 +1,7 @@
 # Crane Physics Lab
 
+**English** | [日本語](README.ja.md)
+
 A claw-machine simulator in which **physics alone decides every win**. MuJoCo
 computes contact, friction, gravity and joint motion. A prize drops only
 because the three-finger claw pushed, rotated, dragged or lifted it. There are
@@ -10,8 +12,9 @@ machine runs the rest automatically before waiting for the next coin.
 
 **Status:** playable in the browser. Phases 1–3 are complete and tested:
 the physics proof of concept, the Blender assets, and the web game with
-virtual coins. Experiment tooling (Phase 4) has started. See
-[docs/PROGRESS.md](docs/PROGRESS.md).
+virtual coins. Experiment tooling (Phase 4) offers parameter changes,
+contact-force and centre-of-mass views, pause, single step and slow motion.
+See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ![Bridge stage rendered from the exported assets](docs/figures/preview_bridge.png)
 
@@ -35,10 +38,26 @@ uv run python -m crane_backend          # then open http://127.0.0.1:8000
 ```
 
 Insert a coin (button or **C**), aim with the arrows or **WASD**, drop with
-**Space**. The claw descends, closes, lifts and returns by itself; a prize is
-counted only when the physics has dropped it into the exit. Experiment mode
-(free trials), stage selection, reset and the collision-shape view are under
-*Experiment mode / stage / settings*.
+**Space**. The countdown at the top right shows the aiming time left; it turns
+pink for the last 5 seconds, and the claw drops by itself at zero. The claw
+descends, closes, lifts and returns by itself; a prize is counted only when the
+physics has dropped it into the exit.
+
+Experiment mode (free trials), stage selection, reset and the collision-shape
+view are under *Experiment mode / stage / settings*. There you can also
+**drop plush into the machine** while it is idle: choose a bear or a bunny,
+then *Random spot*, or *Pick a spot* and click on the play field (the top view
+is easiest). The plush falls in under physics. Up to 12 prizes fit; *Reset
+stage* returns the stage to its starting contents. In experiment mode the
+panel adds:
+
+- **Pause** (**P**), **Step** (**N**, one 20 ms control tick) and slow motion
+  (1x, 0.5x, 0.25x, 0.1x).
+- Contact points (red), contact forces on the touched body (yellow, 4 cm per
+  newton) and each prize's centre of mass (blue).
+- Parameters: friction (prize against bar, claw, floor), prize mass, centre of
+  mass offset, finger torque limit, gantry and lift speed, bar gap. *Apply and
+  reset* rebuilds the stage with them; *Defaults* restores the stage.
 
 For frontend development, run the backend and `npm run dev` in `frontend/`
 (http://127.0.0.1:5173, proxied to the backend).
@@ -49,7 +68,7 @@ For frontend development, run the backend and `npm run dev` in `frontend/`
 uv run pytest                          # physics, game rules, assets, backend (~45 s)
 uv run pytest -m "not slow"            # quick set (~15 s)
 (cd frontend && npm test)              # unit tests (coordinate conversion, interpolation, input)
-(cd frontend && npm run e2e)           # real browser: coin -> play -> result -> resume (~2 min)
+(cd frontend && npm run e2e)           # real browser: coin -> play -> result -> resume, experiment tools
 
 # one scripted coin play on the bridge stage, printed as JSON events
 uv run python -m crane_sim demo
@@ -57,6 +76,9 @@ uv run python -m crane_sim demo --scenario scenarios/flat_grasp.yaml
 
 # how many plays a greedy look-ahead player needs to win the bridge
 uv run python scripts/bridge_difficulty.py --max-plays 10
+
+# how often a well-aimed play wins each plush kind
+uv run python scripts/plush_difficulty.py --yaw 0 --yaw 90
 
 # regenerate models/*.xml after changing scenarios or the generator
 uv run python -m crane_sim build-models
@@ -82,8 +104,15 @@ scenarios/*.yaml ──> Scenario ──> model_builder ──> MJCF ──> Phy
   hinged fingers at 0°/120°/240°. Each finger has its own position actuator
   capped at 0.15 N·m, so on contact a finger stops at its own angle. The winch
   can only pull: when the claw lands on something, the cable goes slack.
-- **Stages:** `bridge` (a box across two bars over a prize pit) and
-  `flat_grasp` (a ball on a deck with a front-left chute, for grasp tests).
+- **Stages:** `bridge` (a box across two bars over a prize pit),
+  `plush` (bears and bunnies on a deck with a front-left chute) and
+  `flat_grasp` (a ball on the same deck, for grasp tests).
+- **Plush:** each plush is one rigid body built from spheres and capsules,
+  with its mass spread over the parts. The **bear** has a low centre of mass
+  and is fairly stable in the claw. The **bunny** has a heavy head and smoother
+  fabric, so it is top-heavy and slips more often. With well-aimed drops the
+  bear is won about 46 % of the time and the bunny about 25 %
+  (`scripts/plush_difficulty.py`).
 - **Acquisition:** every point of the prize must be below the boundary and
   inside the exit, and the prize must have come to rest. Each prize counts once.
 - **Session:** `coin_insert` carries a `request_id`, and duplicates never
@@ -105,6 +134,10 @@ WebSocket message examples:
 {"type": "input", "seq": 17, "move": [1, 0], "action": "aim"}
 {"type": "input", "seq": 18, "move": [0, 0], "action": "drop"}
 {"type": "event", "event": "prize_acquired", "id": "prize_001", "play_id": 3}
+{"type": "sim_control", "pause": true}
+{"type": "sim_control", "step": 1}
+{"type": "reset", "params": {"bars.gap": 0.15, "prizes.0.mass": 0.5}}
+{"type": "add_prize", "kind": "bunny", "pos": [0.05, 0.10]}
 ```
 
 ## Repository layout
@@ -115,7 +148,7 @@ backend/         FastAPI + WebSocket server (crane_backend)
 frontend/        TypeScript + Three.js + Vite client, unit and e2e tests
 blender/         scene builder, exporter and preview renderer (run inside Blender)
 assets/          exported GLB + manifest per stage (generated, committed)
-scenarios/       stage definitions (YAML): bridge.yaml, flat_grasp.yaml
+scenarios/       stage definitions (YAML): bridge.yaml, plush.yaml, flat_grasp.yaml
 models/          generated MJCF snapshots (do not edit by hand)
 scripts/         asset build, experiments and tuning tools
 tests/           Python tests (acceptance P01-P08, C01-C06, backend)
@@ -127,7 +160,7 @@ Planned: `learning/` (Phase 5).
 ## Large files
 
 Reference images in `docs/references/` are 1600 px JPEGs, about 150 KB each.
-Exported GLB files (about 0.5 MB per stage) are committed so the game runs
+Exported GLB files (0.9-1.5 MB per stage) are committed so the game runs
 without Blender. `.blend` files are generated under `build/` and not tracked;
 hand-made `.blend` files or videos should go through Git LFS. Every generated
 file can be rebuilt with a command listed here.

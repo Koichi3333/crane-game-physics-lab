@@ -512,6 +512,396 @@
    "body": "world"
   }
  ],
+ "prize_templates": [
+  {
+   "kind": "bear",
+   "node": "TPL_bear",
+   "visual_nodes": [
+    "VIS_TPL_bear_Arm_L",
+    "VIS_TPL_bear_Arm_R",
+    "VIS_TPL_bear_Belly",
+    "VIS_TPL_bear_Body",
+    "VIS_TPL_bear_Bow_1",
+    "VIS_TPL_bear_Bow_2",
+    "VIS_TPL_bear_Bow_Knot",
+    "VIS_TPL_bear_Ear_Inner_L",
+    "VIS_TPL_bear_Ear_Inner_R",
+    "VIS_TPL_bear_Ear_L",
+    "VIS_TPL_bear_Ear_R",
+    "VIS_TPL_bear_Eye_1",
+    "VIS_TPL_bear_Eye_2",
+    "VIS_TPL_bear_Head",
+    "VIS_TPL_bear_Leg_L",
+    "VIS_TPL_bear_Leg_R",
+    "VIS_TPL_bear_Muzzle",
+    "VIS_TPL_bear_Nose",
+    "VIS_TPL_bear_Pad_L",
+    "VIS_TPL_bear_Pad_R",
+    "VIS_TPL_bear_Tail"
+   ],
+   "collision": [
+    {
+     "node": "COL_TPL_bear_col_arm_l",
+     "geom": "TPL_bear_col_arm_l",
+     "type": "capsule",
+     "size": [
+      0.013,
+      0.018466185,
+      0.0
+     ],
+     "pos": [
+      -0.041999999,
+      -0.021,
+      0.001999974
+     ],
+     "quat_wxyz": [
+      0.937587976,
+      -0.259910226,
+      0.231031328,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_arm_r",
+     "geom": "TPL_bear_col_arm_r",
+     "type": "capsule",
+     "size": [
+      0.013,
+      0.018466185,
+      0.0
+     ],
+     "pos": [
+      0.041999999,
+      -0.021,
+      0.001999974
+     ],
+     "quat_wxyz": [
+      0.937587976,
+      -0.259910226,
+      -0.231031328,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_body",
+     "geom": "TPL_bear_col_body",
+     "type": "sphere",
+     "size": [
+      0.044,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_ear_l",
+     "geom": "TPL_bear_col_ear_l",
+     "type": "sphere",
+     "size": [
+      0.013,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      -0.026000001,
+      0.0,
+      0.096000016
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_ear_r",
+     "geom": "TPL_bear_col_ear_r",
+     "type": "sphere",
+     "size": [
+      0.013,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.026000001,
+      0.0,
+      0.096000016
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_head",
+     "geom": "TPL_bear_col_head",
+     "type": "sphere",
+     "size": [
+      0.036,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      -0.004,
+      0.065999985
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_leg_l",
+     "geom": "TPL_bear_col_leg_l",
+     "type": "capsule",
+     "size": [
+      0.016,
+      0.016124515,
+      0.0
+     ],
+     "pos": [
+      -0.024,
+      -0.035999998,
+      -0.027999997
+     ],
+     "quat_wxyz": [
+      0.707106769,
+      -0.701646447,
+      0.087705798,
+      5e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_leg_r",
+     "geom": "TPL_bear_col_leg_r",
+     "type": "capsule",
+     "size": [
+      0.016,
+      0.016124515,
+      0.0
+     ],
+     "pos": [
+      0.024,
+      -0.035999998,
+      -0.027999997
+     ],
+     "quat_wxyz": [
+      0.707106769,
+      -0.701646447,
+      -0.087705798,
+      -5e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_tail",
+     "geom": "TPL_bear_col_tail",
+     "type": "sphere",
+     "size": [
+      0.012,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.035999998,
+      -0.031999946
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "bunny",
+   "node": "TPL_bunny",
+   "visual_nodes": [
+    "VIS_TPL_bunny_Belly",
+    "VIS_TPL_bunny_Body",
+    "VIS_TPL_bunny_Cheek_1",
+    "VIS_TPL_bunny_Cheek_2",
+    "VIS_TPL_bunny_Ear_Inner_L",
+    "VIS_TPL_bunny_Ear_Inner_R",
+    "VIS_TPL_bunny_Ear_L",
+    "VIS_TPL_bunny_Ear_R",
+    "VIS_TPL_bunny_Eye_1",
+    "VIS_TPL_bunny_Eye_2",
+    "VIS_TPL_bunny_Foot_L",
+    "VIS_TPL_bunny_Foot_R",
+    "VIS_TPL_bunny_Head",
+    "VIS_TPL_bunny_Nose",
+    "VIS_TPL_bunny_Tail"
+   ],
+   "collision": [
+    {
+     "node": "COL_TPL_bunny_col_body",
+     "geom": "TPL_bunny_col_body",
+     "type": "capsule",
+     "size": [
+      0.03,
+      0.017,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.004999995
+     ],
+     "quat_wxyz": [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_ear_l",
+     "geom": "TPL_bunny_col_ear_l",
+     "type": "capsule",
+     "size": [
+      0.01,
+      0.017972201,
+      0.0
+     ],
+     "pos": [
+      -0.018999999,
+      0.007,
+      0.133000016
+     ],
+     "quat_wxyz": [
+      0.164460748,
+      0.507490098,
+      0.845817029,
+      1.3e-08
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_ear_r",
+     "geom": "TPL_bunny_col_ear_r",
+     "type": "capsule",
+     "size": [
+      0.01,
+      0.017972201,
+      0.0
+     ],
+     "pos": [
+      0.018999999,
+      0.007,
+      0.133000016
+     ],
+     "quat_wxyz": [
+      0.164460748,
+      0.507490098,
+      -0.845817029,
+      -1.3e-08
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_foot_l",
+     "geom": "TPL_bunny_col_foot_l",
+     "type": "sphere",
+     "size": [
+      0.015,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      -0.017999999,
+      -0.024,
+      -0.02699995
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_foot_r",
+     "geom": "TPL_bunny_col_foot_r",
+     "type": "sphere",
+     "size": [
+      0.015,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.017999999,
+      -0.024,
+      -0.02699995
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_head",
+     "geom": "TPL_bunny_col_head",
+     "type": "sphere",
+     "size": [
+      0.038,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.088
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_tail",
+     "geom": "TPL_bunny_col_tail",
+     "type": "sphere",
+     "size": [
+      0.014,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.029999999,
+      -0.027999997
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
  "stretch": [
   {
    "node": "VIS_LiftCable",
@@ -521,6 +911,7 @@
    "unit_length": 1.0
   }
  ],
+ "static_follow": [],
  "sites": [
   {
    "node": "SITE_DropZone",

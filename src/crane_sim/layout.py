@@ -18,6 +18,7 @@ from typing import Any
 
 import mujoco
 
+from . import plush
 from .physics import PhysicsWorld
 from .scenario import Scenario
 
@@ -44,6 +45,48 @@ def _r(values, n: int = 9) -> list[float]:
     return [round(float(v), n) for v in values]
 
 
+def _geom_entry(m: mujoco.MjModel, g: int) -> dict[str, Any]:
+    gtype = GEOM_TYPES.get(int(m.geom_type[g]))
+    gname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or ""
+    if gtype is None:
+        raise ValueError(f"unsupported geom type {m.geom_type[g]} for {gname}")
+    return {
+        "name": gname,
+        "type": gtype,
+        "size": _r(m.geom_size[g]),
+        "pos": _r(m.geom_pos[g]),
+        "quat_wxyz": _r(m.geom_quat[g]),
+        "rgba": _r(m.geom_rgba[g], 4),
+        "collides": bool(m.geom_contype[g] or m.geom_conaffinity[g]),
+    }
+
+
+def plush_templates() -> dict[str, Any]:
+    """Every plush kind at the origin of its own body frame.
+
+    The client clones these to show a plush dropped into the machine at run
+    time (it is not in the stage's exported scene). Geoms come from a
+    compiled model, so sizes and poses are MuJoCo's.
+    """
+    out = {}
+    for k in plush.KINDS.values():
+        prefix = f"TPL_{k.name}"
+        geoms = "".join(plush.geom_xml(k, prefix, k.mass, "1 0.005 0.0001", "1 1 1 1"))
+        m = mujoco.MjModel.from_xml_string(
+            '<mujoco><default><default class="col"><geom/></default></default>'
+            f'<worldbody><body name="{prefix}"><freejoint/>{geoms}</body></worldbody></mujoco>'
+        )
+        out[k.name] = {
+            "label": k.label,
+            "description": k.description,
+            "node": prefix,
+            "geoms": [_geom_entry(m, g) for g in range(m.ngeom)],
+            "parts": [{"name": p.name, "type": p.type, "radius": p.radius, "p0": list(p.p0), "p1": list(p.p1)}
+                      for p in k.parts],
+        }
+    return out
+
+
 def build_layout(scenario: Scenario) -> dict[str, Any]:
     world = PhysicsWorld(scenario)
     m, d = world.model, world.data
@@ -54,20 +97,7 @@ def build_layout(scenario: Scenario) -> dict[str, Any]:
     bodies = []
     for b in range(m.nbody):
         bname = name(mujoco.mjtObj.mjOBJ_BODY, b) or "world"
-        geoms = []
-        for g in range(m.body_geomadr[b], m.body_geomadr[b] + m.body_geomnum[b]):
-            gtype = GEOM_TYPES.get(int(m.geom_type[g]))
-            if gtype is None:
-                raise ValueError(f"unsupported geom type {m.geom_type[g]} for {name(mujoco.mjtObj.mjOBJ_GEOM, g)}")
-            geoms.append({
-                "name": name(mujoco.mjtObj.mjOBJ_GEOM, g),
-                "type": gtype,
-                "size": _r(m.geom_size[g]),
-                "pos": _r(m.geom_pos[g]),
-                "quat_wxyz": _r(m.geom_quat[g]),
-                "rgba": _r(m.geom_rgba[g], 4),
-                "collides": bool(m.geom_contype[g] or m.geom_conaffinity[g]),
-            })
+        geoms = [_geom_entry(m, g) for g in range(m.body_geomadr[b], m.body_geomadr[b] + m.body_geomnum[b])]
         joints = []
         for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b]) if m.body_jntnum[b] else []:
             joints.append({
@@ -101,6 +131,8 @@ def build_layout(scenario: Scenario) -> dict[str, Any]:
         "scenario": scenario.to_dict(),
         "bodies": bodies,
         "prizes": [p.id for p in scenario.prizes],
+        "prize_kinds": {p.id: p.kind for p in scenario.prizes if p.shape == "plush"},
+        "plush_templates": plush_templates(),
     }
 
 

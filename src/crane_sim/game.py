@@ -19,16 +19,27 @@ boundary.  Everything is driven by simulation time.
 from __future__ import annotations
 
 import math
+import random
 from dataclasses import dataclass, field
 from typing import Any
 
 from .controller import IDLE_PHASES, ClawController, Phase
+from . import params as tunables
+from . import plush
 from .detection import AcquisitionJudge
 from .physics import PhysicsDivergence, PhysicsWorld
 from .scenario import Scenario, ScenarioError
 
 MODES = ("game", "experiment")
 MAX_REQUEST_ID_LEN = 64
+#: prizes in the machine at most (each plush adds a body and its contact pairs)
+MAX_PRIZES = 12
+#: height (m) of a dropped-in plush's lowest point before it is lowered into place
+DROP_IN_TOP = 0.48
+#: it is lowered until it would touch something, then falls this far (m)
+DROP_IN_FALL = 0.02
+#: a dropped-in plush is tilted up to this many degrees (it was tossed in)
+DROP_IN_TILT_DEG = 15.0
 
 
 @dataclass
@@ -82,10 +93,22 @@ class Game:
         self.event_log: list[dict[str, Any]] = []
         #: physics steps since the session started (not reset by stage resets)
         self.ticks = 0
+        #: ids of prizes dropped in by add_prize (removed again by a reset)
+        self.added: list[str] = []
+        #: random drop-in spots and tilts; seeded, so a replay is identical
+        self.rng = random.Random(0)
         self._build(scenario)
 
     # ------------------------------------------------------------ building
+    def _without_added(self, scenario: Scenario) -> Scenario:
+        if not self.added:
+            return scenario
+        data = scenario.to_dict()
+        data["prizes"] = [p for p in data["prizes"] if p["id"] not in self.added]
+        return Scenario.from_dict(data)
+
     def _build(self, scenario: Scenario) -> None:
+        self.added = [pid for pid in getattr(self, "added", []) if any(p.id == pid for p in scenario.prizes)]
         self.scenario = scenario
         self.physics = PhysicsWorld(scenario)
         self.judge = AcquisitionJudge(self.physics)
@@ -93,6 +116,8 @@ class Game:
         self.controller = ClawController(self.physics, self.judge, idle)
         self.controller.set_connected(self.connected)
         self.decimation = scenario.physics.control_decimation
+        #: translation of static geoms that an experiment parameter moved (D16)
+        self.geom_offsets = tunables.geom_offsets(self.base_scenario, scenario)
 
     @property
     def phase(self) -> Phase:
@@ -190,7 +215,7 @@ class Game:
         """
         play = self.play
         self.last_play, self.play = play or self.last_play, None
-        self._build(self.scenario)
+        self._build(self._without_added(self.scenario))
         events = [
             _reply_event(
                 "error",
@@ -225,6 +250,7 @@ class Game:
             "trial_start": self._on_trial_start,
             "set_mode": self._on_set_mode,
             "reset": self._on_reset,
+            "add_prize": self._on_add_prize,
             "get_state": lambda m: [self.state()],
         }.get(msg["type"])
         if handler is None:
@@ -321,26 +347,116 @@ class Game:
         self.mode = mode
         # a fresh stage so experiment trials never change the game's layout
         self.play = self.last_play = None
-        self._build(self.base_scenario if mode == "game" else self.scenario)
+        self._build(self.base_scenario if mode == "game" else self._without_added(self.scenario))
         return [_reply_event("mode_changed", mode=mode), self.state()]
 
     def _on_reset(self, msg: dict[str, Any]) -> list[dict[str, Any]]:
         if not self.controller.idle:
             return [_reply_event("input_rejected", reason="only_when_idle")]
         params = msg.get("params")
-        scenario = self.scenario
+        scenario = self._without_added(self.scenario)
         if params is not None:
             if self.mode != "experiment":
                 return [_reply_event("input_rejected", reason="params_locked_in_game_mode")]
             if not isinstance(params, dict):
                 return [_reply_event("input_rejected", reason="invalid_params")]
             try:
-                scenario = self.base_scenario.with_overrides(params)
+                scenario = self.base_scenario.with_overrides(tunables.to_overrides(self.base_scenario, params))
+                tunables.geom_offsets(self.base_scenario, scenario)  # visuals must be able to follow
             except (ScenarioError, KeyError, IndexError, TypeError, ValueError) as exc:
                 return [_reply_event("input_rejected", reason="invalid_params", detail=str(exc))]
         self.play = self.last_play = None
         self._build(scenario)  # coin counters are kept; only the stage restarts
         return [_reply_event("stage_reset"), self.state()]
+
+    def _on_add_prize(self, msg: dict[str, Any]) -> list[dict[str, Any]]:
+        """Drop a plush into the machine (idle only; spec §5 stage conditions).
+
+        The model is regenerated with one more free body, and the state of
+        everything already in the machine carries over unchanged
+        (:meth:`PhysicsWorld.transfer_state`). The plush appears above the
+        play field, tilted, and falls under gravity. It may not appear over
+        the exit, and a plush that lands in the exit while no play is running
+        is not credited to anyone.
+        """
+        def reject(reason: str, **kw: Any) -> list[dict[str, Any]]:
+            return [_reply_event("input_rejected", reason=reason, **kw)]
+
+        if not self.controller.idle:
+            return reject("only_when_idle")
+        kind = msg.get("kind")
+        if not isinstance(kind, str) or kind not in plush.KINDS:
+            return reject("invalid_kind", known=sorted(plush.KINDS))
+        if len(self.scenario.prizes) >= MAX_PRIZES:
+            return reject("machine_full", max=MAX_PRIZES)
+        k = plush.KINDS[kind]
+        pos = msg.get("pos")
+        if pos is not None:
+            if (not isinstance(pos, (list, tuple)) or len(pos) != 2
+                    or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+                               for v in pos)):
+                return reject("invalid_pos")
+            spots = [(float(pos[0]), float(pos[1]))]
+            reason = self._spot_problem(k, *spots[0])
+            if reason:
+                return reject(reason)
+        else:
+            spots = [s for s in (self._random_spot() for _ in range(40)) if not self._spot_problem(k, *s)]
+        n = 1
+        while f"{kind}_{n:03d}" in {p.id for p in self.scenario.prizes}:
+            n += 1
+        pid = f"{kind}_{n:03d}"
+        tilt = DROP_IN_TILT_DEG
+        euler = [self.rng.uniform(-tilt, tilt), self.rng.uniform(-tilt, tilt), self.rng.uniform(-180, 180)]
+        for x, y in spots:
+            data = self.scenario.to_dict()
+            data["prizes"].append({"id": pid, "shape": "plush", "kind": kind, "mass": k.mass,
+                                   "pos": [x, y, DROP_IN_TOP + plush.rest_height(k)], "euler_deg": euler})
+            scenario = Scenario.from_dict(data)
+            world = PhysicsWorld(scenario)
+            world.transfer_state(self.physics)
+            # lowered from above until just over whatever is below, then it falls
+            if not world.lower_until_contact(pid, clearance=DROP_IN_FALL):
+                continue
+            self._adopt(scenario, world)
+            self.added.append(pid)
+            pos = world.prize_pose(pid).pos
+            return [_reply_event("prize_added", id=pid, kind=kind, pos=[round(v, 4) for v in pos]), self.state()]
+        return reject("no_room")
+
+    def _random_spot(self) -> tuple[float, float]:
+        c = self.scenario.claw
+        return (self.rng.uniform(*c.x_range), self.rng.uniform(*c.y_range))
+
+    def _spot_problem(self, k: plush.PlushKind, x: float, y: float) -> str | None:
+        """Why a plush cannot be dropped in at (x, y), or None."""
+        cab = self.scenario.cabinet
+        r = plush.footprint_radius(k)
+        if abs(x) > cab.width / 2 - r or abs(y) > cab.depth / 2 - r:
+            return "outside_play_field"
+        if self.scenario.stage == "flat":
+            # the whole footprint must stay clear of the chute opening. (On the
+            # bridge the exit is the pit under the bars: a plush dropped beside
+            # the bars falls in, is judged acquired and credited to no play.)
+            (x0, x1), (y0, y1) = self.scenario.deck.chute_x, self.scenario.deck.chute_y
+            nx, ny = min(max(x, x0), x1), min(max(y, y0), y1)
+            if math.hypot(x - nx, y - ny) < r + 0.01:
+                return "over_exit"
+        return None
+
+    def _adopt(self, scenario: Scenario, world: PhysicsWorld) -> None:
+        """Switch to a rebuilt model that continues the current state (idle only)."""
+        old_judge = self.judge
+        self.scenario = scenario
+        self.physics = world
+        self.judge = AcquisitionJudge(world)
+        self.judge.passed = set(old_judge.passed)
+        self.judge.acquired = dict(old_judge.acquired)
+        idle = self.controller.phase
+        self.controller = ClawController(world, self.judge, idle)
+        self.controller.set_connected(self.connected)
+        # a prize settling in the exit from now on belongs to no play
+        self.last_play = None
 
     def change_stage(self, scenario: Scenario) -> list[dict[str, Any]]:
         """Switch to another stage (idle only). Coin counters belong to the
@@ -370,7 +486,7 @@ class Game:
     def state(self) -> dict[str, Any]:
         ph = self.physics
         claw = ph.claw_state()
-        return {
+        out = {
             "type": "state",
             "tick": self.tick,
             "time": round(ph.time, 6),
@@ -396,6 +512,29 @@ class Game:
             "experiment": {"trials": self.experiment.trials, "obtained": self.experiment.obtained},
             "last_seq": self.last_seq,
             "connected": self.connected,
+            "timer": self.timer(),
+            "params": tunables.values(self.scenario),
+            "geom_offsets": self.geom_offsets,
+            "prize_kinds": {p.id: p.kind for p in self.scenario.prizes if p.shape == "plush"},
+            "max_prizes": MAX_PRIZES,
+        }
+        if self.mode == "experiment":
+            # what the physics is doing, for the experiment view (spec §5)
+            out["contacts"] = ph.contacts()
+            out["com"] = ph.centres_of_mass()
+        return out
+
+    def timer(self) -> dict[str, Any]:
+        """Countdowns in simulation seconds (None when not running)."""
+        c, tm = self.controller, self.scenario.timing
+        aiming = self.phase is Phase.AIM
+        return {
+            "aim_timeout": tm.aim_timeout,
+            "aim_remaining": round(max(0.0, tm.aim_timeout - c.aim_elapsed), 3) if aiming else None,
+            "disconnect_remaining": (
+                round(max(0.0, tm.disconnect_grace - c.disconnected_elapsed), 3)
+                if aiming and not self.connected else None
+            ),
         }
 
     # --------------------------------------------------------------- replay

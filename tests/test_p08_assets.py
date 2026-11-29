@@ -25,7 +25,7 @@ from crane_sim.physics import PhysicsWorld
 from crane_sim.scenario import Scenario
 
 ROOT = Path(__file__).resolve().parents[1]
-STAGES = ["bridge", "flat_grasp"]
+STAGES = ["bridge", "flat_grasp", "plush"]
 FIXTURES = ROOT / "tests/fixtures/coord_cases.json"
 
 
@@ -123,7 +123,8 @@ def test_p08_body_nodes_sit_at_physics_poses(stage):
 
 def test_every_visual_node_moves_with_a_body_or_is_static(stage):
     man, vis = stage["manifest"], stage["visual"]
-    owners = {man["static_node"]} | {b["node"] for b in man["bodies"]}
+    owners = ({man["static_node"]} | {b["node"] for b in man["bodies"]}
+              | {t["node"] for t in man["prize_templates"]})
     for name in vis.by_name:
         if name.startswith("VIS_"):
             p = name
@@ -170,3 +171,55 @@ def test_drop_zone_site_matches_scenario(stage):
     np.testing.assert_allclose(site["center"], [sum(dz.x) / 2, sum(dz.y) / 2, dz.z_boundary / 2], atol=1e-6)
     np.testing.assert_allclose(site["half_size"], [(dz.x[1] - dz.x[0]) / 2, (dz.y[1] - dz.y[0]) / 2,
                                                    dz.z_boundary / 2], atol=1e-6)
+
+
+def test_static_follow_nodes_exist_and_follow_static_geoms(stage):
+    """Nodes that follow a tunable geom (bar gap, D16) exist and name static geoms."""
+    man, m = stage["manifest"], stage["physics"].model
+    static = {g["geom"] for g in man["collision_geoms"] if g["body"] == "world"}
+    visual = set(man["static_visual_nodes"])
+    for f in man["static_follow"]:
+        assert f["geom"] in static and f["node"] in visual
+        assert mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, f["geom"]) >= 0
+    if stage["scenario"].stage == "bridge":
+        assert {f["geom"] for f in man["static_follow"]} == {"bar_front", "bar_back"}
+
+
+def _geom_half_extents(gtype, size):
+    return {
+        "box": size,
+        "plane": [size[0], size[1], 0.0],
+        "sphere": [size[0]] * 3,
+        "cylinder": [size[0], size[0], size[1]],
+        "capsule": [size[0], size[0], size[1] + size[0]],
+    }[gtype]
+
+
+def test_plush_templates_match_physics(stage):
+    """Every stage ships a template per plush kind (for plush dropped in at run time),
+    and its collision shapes are the ones MuJoCo builds for that kind."""
+    from crane_sim import plush
+    from crane_sim.layout import plush_templates
+
+    man, col, vis = stage["manifest"], stage["collision"], stage["visual"]
+    expected = plush_templates()
+    assert {t["kind"] for t in man["prize_templates"]} == set(plush.KINDS)
+    for t in man["prize_templates"]:
+        assert t["node"] == f"TPL_{t['kind']}" and t["node"] in vis and t["node"] in col
+        assert t["visual_nodes"], t["kind"]
+        geoms = {g["name"]: g for g in expected[t["kind"]]["geoms"]}
+        assert {c["geom"] for c in t["collision"]} == set(geoms)
+        for c in t["collision"]:
+            g = geoms[c["geom"]]
+            assert col.parent_name(c["node"]) == t["node"]
+            np.testing.assert_allclose(gltf_to_mj_vec(col.translation(c["node"])), g["pos"], atol=1e-6)
+            assert same_rotation(gltf_to_mj_quat(col.rotation_xyzw(c["node"])), g["quat_wxyz"], tol=1e-6)
+            lo, hi = col.mesh_bounds(c["node"])
+            half = np.abs(np.array(gltf_to_mj_vec([(h - l) / 2 for l, h in zip(lo, hi)])))
+            np.testing.assert_allclose(half, _geom_half_extents(g["type"], g["size"]), rtol=0.02, atol=1e-6)
+
+
+def test_plush_bodies_declare_their_kind(stage):
+    kinds = {p.id: p.kind for p in stage["scenario"].prizes if p.shape == "plush"}
+    for b in stage["manifest"]["bodies"]:
+        assert b.get("kind") == kinds.get(b["id"])

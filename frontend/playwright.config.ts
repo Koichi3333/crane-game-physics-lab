@@ -7,6 +7,7 @@ const port = 8123;
 export default defineConfig({
   testDir: "e2e",
   timeout: 240_000, // software WebGL (SwiftShader) in CI is slow
+  workers: 1, // each test drives a real-time simulation; parallel runs starve each other on small hosts
   outputDir: "test-results",
   use: {
     baseURL: `http://127.0.0.1:${port}`,

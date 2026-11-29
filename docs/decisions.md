@@ -205,3 +205,112 @@ Re-run any experiment with the commands given.
 - Vite bundles go to `/static` because `/assets` serves the exported 3D assets.
 - `window.__craneState` exposes the last server state, read-only, for the
   end-to-end test.
+
+## D16 — Experiment parameters and how the visuals follow geometry
+
+- `src/crane_sim/params.py` is a registry of what experiment mode may change:
+  friction (prize against bar, claw, floor), prize mass, centre-of-mass
+  offset, finger torque limit, gantry and lift speed, and the bar gap
+  (spec §5). Every `reset` with `params` is checked against it: unknown
+  paths, out-of-range values and non-numbers are rejected with
+  `invalid_params`, so a client cannot change the cabinet, the drop zone or
+  the timing. Ranges are chosen to keep the model stable, not from a real
+  machine.
+- Changes are applied by rebuilding the model at reset (spec §5), so mass and
+  inertia stay consistent and nothing changes during a play.
+- Geometry: only changes that *move* a static geom without changing its shape
+  are allowed. The server compares the compiled base and modified models and
+  sends `geom_offsets` (MuJoCo frame) in the state. The client moves the
+  geom's collision node and every visual node that follows it
+  (`manifest.static_follow`, written from the Blender custom property
+  `follows_geom`). A change that resizes or rotates a static geom is
+  rejected, because the exported meshes could not show it. The bar gap is the
+  only geometric parameter today; resizing parts would need runtime meshes or
+  a per-variant export and is left for later.
+- Contacts (point, and the full contact force on the moving body in the world
+  frame) and prize centres of mass are streamed only in experiment mode. The
+  test `test_contact_forces_balance_the_weight` checks that the forces on the
+  resting box add up to m·g.
+
+## D17 — Simulation control and the countdown
+
+- Pause, single step and slow motion (1, 0.5, 0.25, 0.1x) are experiment-only
+  and live in the server session's real-time loop: the simulation clock stops
+  or slows, the 2 ms timestep and 20 ms control tick never change. A step runs
+  whole control ticks (1–50) while paused. Switching to game mode always
+  returns to 1x, running (`Session.sync_sim_control`).
+- The client scales its interpolation delay and extrapolation by the
+  simulation rate, so a paused stage shows exactly the newest state and slow
+  motion stays smooth. Contact overlays use the state being shown, so arrows
+  stay on the interpolated bodies.
+- The AIM countdown (`state.timer.aim_remaining`) comes from the controller's
+  simulation-time counter, so it pauses with the simulation and while the
+  player is disconnected (D11). The client shows whole seconds rounded up,
+  highlights and ticks the last 5 s, and hides the timer outside AIM.
+
+## D18 — Plush prizes: two kinds, one of them unstable
+
+- The owner found the plush (the rigid ball of `flat_grasp`) too easy to grab
+  and asked for two kinds, one of them a little unstable (2026-11-29).
+- A plush is one free body made of spheres and capsules (`src/crane_sim/plush.py`).
+  Each part has a share of the mass (volume x relative density). MuJoCo
+  computes the centre of mass and inertia from the parts, and the model
+  writes them as an explicit `<inertial>`. The geoms carry no mass of their
+  own, so nothing is counted twice. Each part gets the per-pair friction
+  pairs (D03), scaled by the kind's `friction_scale` (fabric).
+- **Bear**: round body, low centre of mass, normal fabric friction.
+  **Bunny**: slim body, bean-filled head (3x density), long ears and
+  smoother fabric (friction x0.85). Its centre of mass is about 4 cm higher
+  than the bear's.
+- Both sit on three supports (body bottom or feet, plus a tail). With only
+  the feet touching, both fell on their backs at rest.
+- The first bunny design had ears reaching 0.53 m, the height of the finger
+  tips at the top of the lift. The moving claw knocked it over before every
+  descent. The ears now end 3 cm lower.
+- New stage `plush` (flat deck, chute front-left, 2 bears, 2 bunnies). Its
+  finger torque is 0.10 N·m instead of 0.15.
+- Measured with `scripts/plush_difficulty.py` (25 aim points within ±2 cm
+  of the plush's centre of mass, plush alone, upright):
+
+  | Finger torque | Bear | Bunny |
+  |---|---|---|
+  | 0.15 N·m | 68 % (yaw 0) | 4 % (yaw 0) |
+  | 0.10 N·m | 46 % (yaws 0/45/90/180) | 25 % (yaws 0/45/90/180) |
+  | 0.07 N·m | 4 % | 4 % |
+
+  For comparison, the ball of `flat_grasp` is delivered by 72 % (18 of 25).
+  A human aims less precisely than this, so real rates are lower. Crowded
+  plush, plush lying on their side and plush in piles are not measured.
+- Not modelled yet: soft or jointed plush (squashing, floppy limbs). Rigid
+  parts are the spec's first approximation.
+
+## D19 — Dropping plush into the machine (stocking)
+
+- The owner asked for a setting to drop plush freely into the machine
+  (2026-11-29). Message: `{"type": "add_prize", "kind": "bear"|"bunny",
+  "pos": [x, y]}`; without `pos` the server picks a random spot (seeded, so a
+  replay is identical).
+- Allowed while the machine is idle, in game and experiment mode. Stocking
+  is not a play: it never touches coins or counters.
+- MuJoCo models have a fixed number of bodies, so the model is regenerated
+  with one more free body. `PhysicsWorld.transfer_state` copies every joint
+  position and velocity, every actuator target and the time by name, so
+  everything already in the machine continues exactly (tested to the bit).
+  The judge keeps its acquired and dropped sets.
+- Placement: the plush starts above the play field, tilted up to 15°, and is
+  lowered until it would touch something (`lower_until_contact`). It then
+  falls the last 2 cm. Only this setup step writes a prize's position, before
+  the body takes part in the simulation; it never moves an existing prize.
+- Refused: outside the glass, over the chute opening on flat stages, and
+  more than 12 prizes in the machine (each plush adds about 160 contact
+  pairs; 12 plush run at about 5x real time on the 2 vCPU host). On the
+  bridge a plush may land beside the bars and fall into the pit. It is then
+  judged acquired but credited to no play: after a drop-in, `last_play` is
+  cleared, so no earlier play can collect it.
+- Reset, a mode change and the safe stop after a physics error return the
+  stage to its starting contents (dropped-in plush are removed).
+- Visuals: every stage's GLB carries one hidden template per plush kind
+  (`TPL_bear`, `TPL_bunny`, listed in `manifest.prize_templates`). The
+  client clones it for a plush that is not in the exported scene. The state
+  lists every plush and its kind in `prize_kinds`. P08 checks the templates'
+  collision shapes against MuJoCo.

@@ -1,0 +1,1449 @@
+{
+ "format_version": 1,
+ "scene": {
+  "name": "plush",
+  "version": 1,
+  "layout_version": 1
+ },
+ "units": "m",
+ "coordinates": {
+  "physics": "MuJoCo world: right-handed, Z-up (X right, Y into the cabinet); quaternions w,x,y,z",
+  "gltf": "glTF / Three.js: right-handed, Y-up; quaternions x,y,z,w",
+  "vector_physics_to_gltf": "(x, y, z) -> (x, z, -y)",
+  "rotation_physics_to_gltf": "R_gl = C R_mj C^-1 with C = -90 deg about X; quaternion axis mapped like a vector",
+  "glb_axis_conversion": "applied once by the Blender glTF exporter (export_yup)"
+ },
+ "assets": {
+  "visual": "scene.glb",
+  "collision": "collision.glb"
+ },
+ "static_node": "GRP_Static",
+ "static_visual_nodes": [
+  "VIS_Button_Dir_1",
+  "VIS_Button_Dir_1_Cap",
+  "VIS_Button_Dir_2",
+  "VIS_Button_Dir_2_Cap",
+  "VIS_Button_Dir_3",
+  "VIS_Button_Dir_3_Cap",
+  "VIS_Button_Dir_4",
+  "VIS_Button_Dir_4_Cap",
+  "VIS_Button_Drop",
+  "VIS_Button_Drop_Cap",
+  "VIS_Cabinet_Base",
+  "VIS_Cabinet_Plinth",
+  "VIS_Caster_LB",
+  "VIS_Caster_LF",
+  "VIS_Caster_RB",
+  "VIS_Caster_RF",
+  "VIS_Ceiling_Light_1",
+  "VIS_Ceiling_Light_2",
+  "VIS_Chute_Floor_Light",
+  "VIS_Chute_Wall_X",
+  "VIS_Chute_Wall_X0",
+  "VIS_Chute_Wall_Y",
+  "VIS_Chute_Wall_Y0",
+  "VIS_CoinSlot_Plate",
+  "VIS_CoinSlot_Return",
+  "VIS_CoinSlot_Slot",
+  "VIS_ControlPanel",
+  "VIS_ControlPanel_Plate",
+  "VIS_Deck_Back",
+  "VIS_Deck_Front",
+  "VIS_Deck_Left",
+  "VIS_Deck_Main",
+  "VIS_Floor",
+  "VIS_Gantry_Motor_B",
+  "VIS_Gantry_Motor_F",
+  "VIS_Gantry_Rail_B",
+  "VIS_Gantry_Rail_F",
+  "VIS_Glass_Back",
+  "VIS_Glass_Front",
+  "VIS_Glass_Left",
+  "VIS_Glass_Right",
+  "VIS_Header",
+  "VIS_Header_Light",
+  "VIS_Header_Title",
+  "VIS_LED_Column_L",
+  "VIS_LED_Column_R",
+  "VIS_Post_LB",
+  "VIS_Post_LF",
+  "VIS_Post_RB",
+  "VIS_Post_RF",
+  "VIS_PrizeOut_Flap",
+  "VIS_PrizeOut_Frame",
+  "VIS_PrizeOut_Recess",
+  "VIS_ServiceDoor",
+  "VIS_ServiceDoor_Lock"
+ ],
+ "bodies": [
+  {
+   "id": "bear_001",
+   "node": "BODY_bear_001",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.02,
+    0.129999995,
+    0.344500005
+   ],
+   "initial_quat_wxyz": [
+    0.99619472,
+    0.0,
+    0.0,
+    0.087155752
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bear_001_Arm_L",
+    "VIS_Prize_bear_001_Arm_R",
+    "VIS_Prize_bear_001_Belly",
+    "VIS_Prize_bear_001_Body",
+    "VIS_Prize_bear_001_Bow_1",
+    "VIS_Prize_bear_001_Bow_2",
+    "VIS_Prize_bear_001_Bow_Knot",
+    "VIS_Prize_bear_001_Ear_Inner_L",
+    "VIS_Prize_bear_001_Ear_Inner_R",
+    "VIS_Prize_bear_001_Ear_L",
+    "VIS_Prize_bear_001_Ear_R",
+    "VIS_Prize_bear_001_Eye_1",
+    "VIS_Prize_bear_001_Eye_2",
+    "VIS_Prize_bear_001_Head",
+    "VIS_Prize_bear_001_Leg_L",
+    "VIS_Prize_bear_001_Leg_R",
+    "VIS_Prize_bear_001_Muzzle",
+    "VIS_Prize_bear_001_Nose",
+    "VIS_Prize_bear_001_Pad_L",
+    "VIS_Prize_bear_001_Pad_R",
+    "VIS_Prize_bear_001_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bear_001_col_arm_l",
+    "COL_bear_001_col_arm_r",
+    "COL_bear_001_col_body",
+    "COL_bear_001_col_ear_l",
+    "COL_bear_001_col_ear_r",
+    "COL_bear_001_col_head",
+    "COL_bear_001_col_leg_l",
+    "COL_bear_001_col_leg_r",
+    "COL_bear_001_col_tail"
+   ],
+   "kind": "bear"
+  },
+  {
+   "id": "bear_002",
+   "node": "BODY_bear_002",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.209999993,
+    -0.059999999,
+    0.344500005
+   ],
+   "initial_quat_wxyz": [
+    0.976296067,
+    0.0,
+    0.0,
+    -0.216439635
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bear_002_Arm_L",
+    "VIS_Prize_bear_002_Arm_R",
+    "VIS_Prize_bear_002_Belly",
+    "VIS_Prize_bear_002_Body",
+    "VIS_Prize_bear_002_Bow_1",
+    "VIS_Prize_bear_002_Bow_2",
+    "VIS_Prize_bear_002_Bow_Knot",
+    "VIS_Prize_bear_002_Ear_Inner_L",
+    "VIS_Prize_bear_002_Ear_Inner_R",
+    "VIS_Prize_bear_002_Ear_L",
+    "VIS_Prize_bear_002_Ear_R",
+    "VIS_Prize_bear_002_Eye_1",
+    "VIS_Prize_bear_002_Eye_2",
+    "VIS_Prize_bear_002_Head",
+    "VIS_Prize_bear_002_Leg_L",
+    "VIS_Prize_bear_002_Leg_R",
+    "VIS_Prize_bear_002_Muzzle",
+    "VIS_Prize_bear_002_Nose",
+    "VIS_Prize_bear_002_Pad_L",
+    "VIS_Prize_bear_002_Pad_R",
+    "VIS_Prize_bear_002_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bear_002_col_arm_l",
+    "COL_bear_002_col_arm_r",
+    "COL_bear_002_col_body",
+    "COL_bear_002_col_ear_l",
+    "COL_bear_002_col_ear_r",
+    "COL_bear_002_col_head",
+    "COL_bear_002_col_leg_l",
+    "COL_bear_002_col_leg_r",
+    "COL_bear_002_col_tail"
+   ],
+   "kind": "bear"
+  },
+  {
+   "id": "bunny_001",
+   "node": "BODY_bunny_001",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.079999998,
+    -0.07,
+    0.342500001
+   ],
+   "initial_quat_wxyz": [
+    0.991444886,
+    0.0,
+    0.0,
+    0.1305262
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bunny_001_Belly",
+    "VIS_Prize_bunny_001_Body",
+    "VIS_Prize_bunny_001_Cheek_1",
+    "VIS_Prize_bunny_001_Cheek_2",
+    "VIS_Prize_bunny_001_Ear_Inner_L",
+    "VIS_Prize_bunny_001_Ear_Inner_R",
+    "VIS_Prize_bunny_001_Ear_L",
+    "VIS_Prize_bunny_001_Ear_R",
+    "VIS_Prize_bunny_001_Eye_1",
+    "VIS_Prize_bunny_001_Eye_2",
+    "VIS_Prize_bunny_001_Foot_L",
+    "VIS_Prize_bunny_001_Foot_R",
+    "VIS_Prize_bunny_001_Head",
+    "VIS_Prize_bunny_001_Nose",
+    "VIS_Prize_bunny_001_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bunny_001_col_body",
+    "COL_bunny_001_col_ear_l",
+    "COL_bunny_001_col_ear_r",
+    "COL_bunny_001_col_foot_l",
+    "COL_bunny_001_col_foot_r",
+    "COL_bunny_001_col_head",
+    "COL_bunny_001_col_tail"
+   ],
+   "kind": "bunny"
+  },
+  {
+   "id": "bunny_002",
+   "node": "BODY_bunny_002",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.200000003,
+    0.150000006,
+    0.342500001
+   ],
+   "initial_quat_wxyz": [
+    0.99619472,
+    0.0,
+    0.0,
+    -0.087155752
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bunny_002_Belly",
+    "VIS_Prize_bunny_002_Body",
+    "VIS_Prize_bunny_002_Cheek_1",
+    "VIS_Prize_bunny_002_Cheek_2",
+    "VIS_Prize_bunny_002_Ear_Inner_L",
+    "VIS_Prize_bunny_002_Ear_Inner_R",
+    "VIS_Prize_bunny_002_Ear_L",
+    "VIS_Prize_bunny_002_Ear_R",
+    "VIS_Prize_bunny_002_Eye_1",
+    "VIS_Prize_bunny_002_Eye_2",
+    "VIS_Prize_bunny_002_Foot_L",
+    "VIS_Prize_bunny_002_Foot_R",
+    "VIS_Prize_bunny_002_Head",
+    "VIS_Prize_bunny_002_Nose",
+    "VIS_Prize_bunny_002_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bunny_002_col_body",
+    "COL_bunny_002_col_ear_l",
+    "COL_bunny_002_col_ear_r",
+    "COL_bunny_002_col_foot_l",
+    "COL_bunny_002_col_foot_r",
+    "COL_bunny_002_col_head",
+    "COL_bunny_002_col_tail"
+   ],
+   "kind": "bunny"
+  },
+  {
+   "id": "carriage_x",
+   "node": "BODY_carriage_x",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.270000011,
+    0.0,
+    0.699999988
+   ],
+   "initial_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visual_nodes": [
+    "VIS_Carriage_X_Beam",
+    "VIS_Carriage_X_Shoe_B",
+    "VIS_Carriage_X_Shoe_F"
+   ],
+   "collision_nodes": []
+  },
+  {
+   "id": "carriage_y",
+   "node": "BODY_carriage_y",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.270000011,
+    -0.209999993,
+    0.699999988
+   ],
+   "initial_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visual_nodes": [
+    "VIS_Carriage_Y_Block",
+    "VIS_LiftCable"
+   ],
+   "collision_nodes": []
+  },
+  {
+   "id": "claw_head",
+   "node": "BODY_claw_head",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.270000011,
+    -0.209999993,
+    0.699999988
+   ],
+   "initial_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visual_nodes": [
+    "VIS_ClawHub_Band",
+    "VIS_ClawHub_Body",
+    "VIS_ClawHub_Bottom",
+    "VIS_ClawHub_Collar",
+    "VIS_ClawHub_Dome"
+   ],
+   "collision_nodes": [
+    "COL_claw_hub"
+   ]
+  },
+  {
+   "id": "finger_1",
+   "node": "BODY_finger_1",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.224999994,
+    -0.209999993,
+    0.675000012
+   ],
+   "initial_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visual_nodes": [
+    "VIS_Claw_01_Hook",
+    "VIS_Claw_01_Knuckle",
+    "VIS_Claw_01_Link",
+    "VIS_Claw_01_Tip"
+   ],
+   "collision_nodes": [
+    "COL_finger_1_link",
+    "COL_finger_1_tip"
+   ]
+  },
+  {
+   "id": "finger_2",
+   "node": "BODY_finger_2",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.292499989,
+    -0.171028852,
+    0.675000012
+   ],
+   "initial_quat_wxyz": [
+    0.50000006,
+    0.0,
+    0.0,
+    0.866025388
+   ],
+   "visual_nodes": [
+    "VIS_Claw_02_Hook",
+    "VIS_Claw_02_Knuckle",
+    "VIS_Claw_02_Link",
+    "VIS_Claw_02_Tip"
+   ],
+   "collision_nodes": [
+    "COL_finger_2_link",
+    "COL_finger_2_tip"
+   ]
+  },
+  {
+   "id": "finger_3",
+   "node": "BODY_finger_3",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.292499989,
+    -0.248971149,
+    0.675000012
+   ],
+   "initial_quat_wxyz": [
+    0.50000006,
+    -0.0,
+    -0.0,
+    -0.866025388
+   ],
+   "visual_nodes": [
+    "VIS_Claw_03_Hook",
+    "VIS_Claw_03_Knuckle",
+    "VIS_Claw_03_Link",
+    "VIS_Claw_03_Tip"
+   ],
+   "collision_nodes": [
+    "COL_finger_3_link",
+    "COL_finger_3_tip"
+   ]
+  }
+ ],
+ "collision_geoms": [
+  {
+   "node": "COL_bear_001_col_arm_l",
+   "geom": "bear_001_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_arm_r",
+   "geom": "bear_001_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_body",
+   "geom": "bear_001_col_body",
+   "type": "sphere",
+   "size": [
+    0.044,
+    0.0,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_ear_l",
+   "geom": "bear_001_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_ear_r",
+   "geom": "bear_001_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_head",
+   "geom": "bear_001_col_head",
+   "type": "sphere",
+   "size": [
+    0.036,
+    0.0,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_leg_l",
+   "geom": "bear_001_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_leg_r",
+   "geom": "bear_001_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_001_col_tail",
+   "geom": "bear_001_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "bear_001"
+  },
+  {
+   "node": "COL_bear_002_col_arm_l",
+   "geom": "bear_002_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_arm_r",
+   "geom": "bear_002_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_body",
+   "geom": "bear_002_col_body",
+   "type": "sphere",
+   "size": [
+    0.044,
+    0.0,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_ear_l",
+   "geom": "bear_002_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_ear_r",
+   "geom": "bear_002_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_head",
+   "geom": "bear_002_col_head",
+   "type": "sphere",
+   "size": [
+    0.036,
+    0.0,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_leg_l",
+   "geom": "bear_002_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_leg_r",
+   "geom": "bear_002_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bear_002_col_tail",
+   "geom": "bear_002_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "bear_002"
+  },
+  {
+   "node": "COL_bunny_001_col_body",
+   "geom": "bunny_001_col_body",
+   "type": "capsule",
+   "size": [
+    0.03,
+    0.017,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_001_col_ear_l",
+   "geom": "bunny_001_col_ear_l",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_001_col_ear_r",
+   "geom": "bunny_001_col_ear_r",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_001_col_foot_l",
+   "geom": "bunny_001_col_foot_l",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_001_col_foot_r",
+   "geom": "bunny_001_col_foot_r",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_001_col_head",
+   "geom": "bunny_001_col_head",
+   "type": "sphere",
+   "size": [
+    0.038,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_001_col_tail",
+   "geom": "bunny_001_col_tail",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_001"
+  },
+  {
+   "node": "COL_bunny_002_col_body",
+   "geom": "bunny_002_col_body",
+   "type": "capsule",
+   "size": [
+    0.03,
+    0.017,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_bunny_002_col_ear_l",
+   "geom": "bunny_002_col_ear_l",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_bunny_002_col_ear_r",
+   "geom": "bunny_002_col_ear_r",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_bunny_002_col_foot_l",
+   "geom": "bunny_002_col_foot_l",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_bunny_002_col_foot_r",
+   "geom": "bunny_002_col_foot_r",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_bunny_002_col_head",
+   "geom": "bunny_002_col_head",
+   "type": "sphere",
+   "size": [
+    0.038,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_bunny_002_col_tail",
+   "geom": "bunny_002_col_tail",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_002"
+  },
+  {
+   "node": "COL_chute_wall_x",
+   "geom": "chute_wall_x",
+   "type": "box",
+   "size": [
+    0.005,
+    0.1025,
+    0.14
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_chute_wall_x0",
+   "geom": "chute_wall_x0",
+   "type": "box",
+   "size": [
+    0.005,
+    0.1025,
+    0.14
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_chute_wall_y",
+   "geom": "chute_wall_y",
+   "type": "box",
+   "size": [
+    0.12,
+    0.005,
+    0.14
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_chute_wall_y0",
+   "geom": "chute_wall_y0",
+   "type": "box",
+   "size": [
+    0.12,
+    0.005,
+    0.14
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_claw_hub",
+   "geom": "claw_hub",
+   "type": "cylinder",
+   "size": [
+    0.05,
+    0.025,
+    0.0
+   ],
+   "body": "claw_head"
+  },
+  {
+   "node": "COL_deck_back",
+   "geom": "deck_back",
+   "type": "box",
+   "size": [
+    0.115,
+    0.2175,
+    0.01
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_deck_front",
+   "geom": "deck_front",
+   "type": "box",
+   "size": [
+    0.11,
+    0.005,
+    0.01
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_deck_left",
+   "geom": "deck_left",
+   "type": "box",
+   "size": [
+    0.005,
+    0.1075,
+    0.01
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_deck_main",
+   "geom": "deck_main",
+   "type": "box",
+   "size": [
+    0.285,
+    0.325,
+    0.01
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_finger_1_link",
+   "geom": "finger_1_link",
+   "type": "capsule",
+   "size": [
+    0.007,
+    0.06,
+    0.0
+   ],
+   "body": "finger_1"
+  },
+  {
+   "node": "COL_finger_1_tip",
+   "geom": "finger_1_tip",
+   "type": "capsule",
+   "size": [
+    0.008,
+    0.019525624,
+    0.0
+   ],
+   "body": "finger_1"
+  },
+  {
+   "node": "COL_finger_2_link",
+   "geom": "finger_2_link",
+   "type": "capsule",
+   "size": [
+    0.007,
+    0.06,
+    0.0
+   ],
+   "body": "finger_2"
+  },
+  {
+   "node": "COL_finger_2_tip",
+   "geom": "finger_2_tip",
+   "type": "capsule",
+   "size": [
+    0.008,
+    0.019525624,
+    0.0
+   ],
+   "body": "finger_2"
+  },
+  {
+   "node": "COL_finger_3_link",
+   "geom": "finger_3_link",
+   "type": "capsule",
+   "size": [
+    0.007,
+    0.06,
+    0.0
+   ],
+   "body": "finger_3"
+  },
+  {
+   "node": "COL_finger_3_tip",
+   "geom": "finger_3_tip",
+   "type": "capsule",
+   "size": [
+    0.008,
+    0.019525624,
+    0.0
+   ],
+   "body": "finger_3"
+  },
+  {
+   "node": "COL_floor",
+   "geom": "floor",
+   "type": "plane",
+   "size": [
+    0.4,
+    0.325,
+    0.01
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_wall_back",
+   "geom": "wall_back",
+   "type": "box",
+   "size": [
+    0.41,
+    0.005,
+    0.375
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_wall_front",
+   "geom": "wall_front",
+   "type": "box",
+   "size": [
+    0.41,
+    0.005,
+    0.375
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_wall_left",
+   "geom": "wall_left",
+   "type": "box",
+   "size": [
+    0.005,
+    0.325,
+    0.375
+   ],
+   "body": "world"
+  },
+  {
+   "node": "COL_wall_right",
+   "geom": "wall_right",
+   "type": "box",
+   "size": [
+    0.005,
+    0.325,
+    0.375
+   ],
+   "body": "world"
+  }
+ ],
+ "prize_templates": [
+  {
+   "kind": "bear",
+   "node": "TPL_bear",
+   "visual_nodes": [
+    "VIS_TPL_bear_Arm_L",
+    "VIS_TPL_bear_Arm_R",
+    "VIS_TPL_bear_Belly",
+    "VIS_TPL_bear_Body",
+    "VIS_TPL_bear_Bow_1",
+    "VIS_TPL_bear_Bow_2",
+    "VIS_TPL_bear_Bow_Knot",
+    "VIS_TPL_bear_Ear_Inner_L",
+    "VIS_TPL_bear_Ear_Inner_R",
+    "VIS_TPL_bear_Ear_L",
+    "VIS_TPL_bear_Ear_R",
+    "VIS_TPL_bear_Eye_1",
+    "VIS_TPL_bear_Eye_2",
+    "VIS_TPL_bear_Head",
+    "VIS_TPL_bear_Leg_L",
+    "VIS_TPL_bear_Leg_R",
+    "VIS_TPL_bear_Muzzle",
+    "VIS_TPL_bear_Nose",
+    "VIS_TPL_bear_Pad_L",
+    "VIS_TPL_bear_Pad_R",
+    "VIS_TPL_bear_Tail"
+   ],
+   "collision": [
+    {
+     "node": "COL_TPL_bear_col_arm_l",
+     "geom": "TPL_bear_col_arm_l",
+     "type": "capsule",
+     "size": [
+      0.013,
+      0.018466185,
+      0.0
+     ],
+     "pos": [
+      -0.041999999,
+      -0.021,
+      0.001999974
+     ],
+     "quat_wxyz": [
+      0.937587976,
+      -0.259910226,
+      0.231031328,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_arm_r",
+     "geom": "TPL_bear_col_arm_r",
+     "type": "capsule",
+     "size": [
+      0.013,
+      0.018466185,
+      0.0
+     ],
+     "pos": [
+      0.041999999,
+      -0.021,
+      0.001999974
+     ],
+     "quat_wxyz": [
+      0.937587976,
+      -0.259910226,
+      -0.231031328,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_body",
+     "geom": "TPL_bear_col_body",
+     "type": "sphere",
+     "size": [
+      0.044,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_ear_l",
+     "geom": "TPL_bear_col_ear_l",
+     "type": "sphere",
+     "size": [
+      0.013,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      -0.026000001,
+      0.0,
+      0.096000016
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_ear_r",
+     "geom": "TPL_bear_col_ear_r",
+     "type": "sphere",
+     "size": [
+      0.013,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.026000001,
+      0.0,
+      0.096000016
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_head",
+     "geom": "TPL_bear_col_head",
+     "type": "sphere",
+     "size": [
+      0.036,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      -0.004,
+      0.065999985
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_leg_l",
+     "geom": "TPL_bear_col_leg_l",
+     "type": "capsule",
+     "size": [
+      0.016,
+      0.016124515,
+      0.0
+     ],
+     "pos": [
+      -0.024,
+      -0.035999998,
+      -0.027999997
+     ],
+     "quat_wxyz": [
+      0.707106769,
+      -0.701646447,
+      0.087705798,
+      5e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_leg_r",
+     "geom": "TPL_bear_col_leg_r",
+     "type": "capsule",
+     "size": [
+      0.016,
+      0.016124515,
+      0.0
+     ],
+     "pos": [
+      0.024,
+      -0.035999998,
+      -0.027999997
+     ],
+     "quat_wxyz": [
+      0.707106769,
+      -0.701646447,
+      -0.087705798,
+      -5e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_bear_col_tail",
+     "geom": "TPL_bear_col_tail",
+     "type": "sphere",
+     "size": [
+      0.012,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.035999998,
+      -0.031999946
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "bunny",
+   "node": "TPL_bunny",
+   "visual_nodes": [
+    "VIS_TPL_bunny_Belly",
+    "VIS_TPL_bunny_Body",
+    "VIS_TPL_bunny_Cheek_1",
+    "VIS_TPL_bunny_Cheek_2",
+    "VIS_TPL_bunny_Ear_Inner_L",
+    "VIS_TPL_bunny_Ear_Inner_R",
+    "VIS_TPL_bunny_Ear_L",
+    "VIS_TPL_bunny_Ear_R",
+    "VIS_TPL_bunny_Eye_1",
+    "VIS_TPL_bunny_Eye_2",
+    "VIS_TPL_bunny_Foot_L",
+    "VIS_TPL_bunny_Foot_R",
+    "VIS_TPL_bunny_Head",
+    "VIS_TPL_bunny_Nose",
+    "VIS_TPL_bunny_Tail"
+   ],
+   "collision": [
+    {
+     "node": "COL_TPL_bunny_col_body",
+     "geom": "TPL_bunny_col_body",
+     "type": "capsule",
+     "size": [
+      0.03,
+      0.017,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.004999995
+     ],
+     "quat_wxyz": [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_ear_l",
+     "geom": "TPL_bunny_col_ear_l",
+     "type": "capsule",
+     "size": [
+      0.01,
+      0.017972201,
+      0.0
+     ],
+     "pos": [
+      -0.018999999,
+      0.007,
+      0.133000016
+     ],
+     "quat_wxyz": [
+      0.164460748,
+      0.507490098,
+      0.845817029,
+      1.3e-08
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_ear_r",
+     "geom": "TPL_bunny_col_ear_r",
+     "type": "capsule",
+     "size": [
+      0.01,
+      0.017972201,
+      0.0
+     ],
+     "pos": [
+      0.018999999,
+      0.007,
+      0.133000016
+     ],
+     "quat_wxyz": [
+      0.164460748,
+      0.507490098,
+      -0.845817029,
+      -1.3e-08
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_foot_l",
+     "geom": "TPL_bunny_col_foot_l",
+     "type": "sphere",
+     "size": [
+      0.015,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      -0.017999999,
+      -0.024,
+      -0.02699995
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_foot_r",
+     "geom": "TPL_bunny_col_foot_r",
+     "type": "sphere",
+     "size": [
+      0.015,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.017999999,
+      -0.024,
+      -0.02699995
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_head",
+     "geom": "TPL_bunny_col_head",
+     "type": "sphere",
+     "size": [
+      0.038,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.088
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_bunny_col_tail",
+     "geom": "TPL_bunny_col_tail",
+     "type": "sphere",
+     "size": [
+      0.014,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.029999999,
+      -0.027999997
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "stretch": [
+  {
+   "node": "VIS_LiftCable",
+   "from_body": "carriage_y",
+   "to_body": "claw_head",
+   "axis": "-Z of the from_body frame",
+   "unit_length": 1.0
+  }
+ ],
+ "static_follow": [],
+ "sites": [
+  {
+   "node": "SITE_DropZone",
+   "kind": "acquisition_zone",
+   "center": [
+    -0.280000001,
+    -0.212500006,
+    0.125
+   ],
+   "half_size": [
+    0.109999999,
+    0.102499999,
+    0.125
+   ]
+  }
+ ],
+ "generator": {
+  "blender": "4.2.23 LTS",
+  "script": "blender/export_scene.py"
+ }
+}

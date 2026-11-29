@@ -32,7 +32,9 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from crane_sim.game import Game
+from crane_sim import params as tunables
+from crane_sim import plush
+from crane_sim.game import MAX_PRIZES, Game
 from crane_sim.scenario import Scenario
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +44,8 @@ MAX_CATCHUP_TICKS = 10  # at most 0.2 s of simulation per loop iteration
 MAX_SESSIONS = 8
 SESSION_TTL_S = 600.0  # drop sessions that stay disconnected this long
 MAX_MESSAGES_PER_S = 60.0
+SIM_SPEEDS = (1.0, 0.5, 0.25, 0.1)  # experiment-mode slow motion
+MAX_STEP_TICKS = 50  # one single-step request runs at most 1 s of simulation
 
 
 def discover_stages(root: Path = ROOT) -> dict[str, Path]:
@@ -77,6 +81,10 @@ class Session:
     task: asyncio.Task | None = None
     disconnected_since: float | None = None
     lag_ms: float = 0.0
+    #: experiment-mode simulation control (always running at 1x in game mode)
+    paused: bool = False
+    speed: float = 1.0
+    pending_steps: int = 0
 
     def hello(self) -> dict[str, Any]:
         s = self.game.scenario
@@ -89,13 +97,55 @@ class Session:
             "manifest": f"/assets/{self.stage}/manifest.json",
             "control_hz": 1.0 / (s.physics.timestep * s.physics.control_decimation),
             "state_hz": STATE_HZ,
+            "tunables": tunables.schema(self.game.base_scenario),
+            "sim_speeds": list(SIM_SPEEDS),
+            "plush_kinds": [{"kind": k.name, "label": k.label, "description": k.description}
+                            for k in plush.KINDS.values()],
+            "max_prizes": MAX_PRIZES,
         }
 
     def state(self) -> dict[str, Any]:
+        self.sync_sim_control()
         st = self.game.state()
         st["lag_ms"] = round(self.lag_ms, 1)
         st["stage"] = self.stage
+        st["sim"] = {"paused": self.paused, "speed": self.speed}
         return st
+
+    def sync_sim_control(self) -> None:
+        """Pause and slow motion exist only in experiment mode."""
+        if self.game.mode != "experiment":
+            self.paused, self.speed, self.pending_steps = False, 1.0, 0
+
+    def sim_control(self, msg: dict[str, Any]) -> list[dict[str, Any]]:
+        """``{"type": "sim_control", "pause": bool, "speed": float, "step": int}``;
+        any subset of the fields. ``step`` runs that many control ticks
+        (20 ms each) while paused."""
+        def reject(reason: str) -> list[dict[str, Any]]:
+            return [{"type": "event", "event": "input_rejected", "reason": reason}]
+
+        if self.game.mode != "experiment":
+            return reject("experiment_only")
+        pause, speed, step = msg.get("pause"), msg.get("speed"), msg.get("step")
+        if pause is not None and not isinstance(pause, bool):
+            return reject("invalid_sim_control")
+        if speed is not None and speed not in SIM_SPEEDS:
+            return reject("invalid_sim_control")
+        if step is not None and (isinstance(step, bool) or not isinstance(step, int)
+                                 or not 1 <= step <= MAX_STEP_TICKS):
+            return reject("invalid_sim_control")
+        if step is not None and not (self.paused or pause):
+            return reject("pause_first")
+        if pause is not None:
+            self.paused = pause
+            if not pause:
+                self.pending_steps = 0
+        if speed is not None:
+            self.speed = float(speed)
+        if step is not None:
+            self.pending_steps = min(MAX_STEP_TICKS, self.pending_steps + step)
+        return [{"type": "event", "event": "sim_control", "paused": self.paused, "speed": self.speed},
+                self.state()]
 
     async def send(self, ws: WebSocket, messages: list[dict[str, Any]]) -> None:
         for m in messages:
@@ -109,29 +159,40 @@ class Session:
                 self.sockets.discard(ws)
 
     async def run(self) -> None:
-        """Real-time loop: catch the simulation clock up with the wall clock."""
+        """Real-time loop: catch the simulation clock up with the wall clock.
+
+        ``budget`` is simulation time owed to the wall clock (scaled by the
+        slow-motion factor). Physics always advances in whole control ticks
+        of fixed length; pausing only stops the clock.
+        """
         g = self.game
-        dt = g.scenario.physics.timestep * g.decimation
-        wall0, sim_ticks = time.monotonic(), 0
-        next_state = wall0
+        last = time.monotonic()
+        budget = 0.0
+        next_state = last
         while True:
+            dt = g.scenario.physics.timestep * g.decimation
             now = time.monotonic()
-            due = int((now - wall0) * self.time_scale / dt) - sim_ticks
-            n = min(max(due, 0), MAX_CATCHUP_TICKS)
+            self.sync_sim_control()
+            rate = self.time_scale * self.speed
+            if not self.paused:
+                budget += (now - last) * rate
+            last = now
+            n = min(int(budget / dt + 1e-9), MAX_CATCHUP_TICKS)
+            budget -= n * dt
+            if self.paused and self.pending_steps:
+                n, self.pending_steps = self.pending_steps, 0
             events: list[dict[str, Any]] = []
             for _ in range(n):
                 events += g.step(1)
-            sim_ticks += n
-            behind = due - n
-            if behind > 0:
+            if budget >= dt:
                 # overloaded: do not skip or stretch steps, report the delay
-                self.lag_ms = behind * dt * 1000.0 / self.time_scale
-                wall0 += behind * dt / self.time_scale
+                self.lag_ms = budget * 1000.0 / rate
+                budget = 0.0
             else:
                 self.lag_ms = 0.0
             if events:
                 await self.broadcast(events)
-            if now >= next_state:
+            if now >= next_state or (n and self.paused):
                 next_state = now + 1.0 / STATE_HZ
                 await self.broadcast([self.state()])
             await asyncio.sleep(max(0.0, min(dt / self.time_scale, next_state - time.monotonic())))
@@ -174,7 +235,7 @@ def create_app(time_scale: float = 1.0, root: Path = ROOT) -> FastAPI:
         for name, path in stages.items():
             s = Scenario.load(path)
             out.append({"name": name, "version": s.version, "description": s.description.strip(),
-                        "manifest": f"/assets/{name}/manifest.json"})
+                        "manifest": f"/assets/{name}/manifest.json", "tunables": tunables.schema(s)})
         return {"stages": out, "default": "bridge" if "bridge" in stages else next(iter(stages), None)}
 
     @app.websocket("/ws")
@@ -216,10 +277,14 @@ def create_app(time_scale: float = 1.0, root: Path = ROOT) -> FastAPI:
                     continue
                 if isinstance(msg, dict) and msg.get("type") == "set_stage":
                     out = await _set_stage(session, msg, stages)
+                elif isinstance(msg, dict) and msg.get("type") == "sim_control":
+                    out = session.sim_control(msg)
                 elif isinstance(msg, dict) and msg.get("type") == "ping":
                     out = [{"type": "pong", "t": msg.get("t")}]
                 else:
                     out = session.game.handle(msg)
+                # replies carry the session's view of the state (stage, lag, sim control)
+                out = [session.state() if m.get("type") == "state" else m for m in out]
                 await session.send(ws, [_json_safe(m) for m in out])
         except WebSocketDisconnect:
             pass

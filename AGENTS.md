@@ -12,3 +12,5 @@
   in progress, and keep the physics result separate from coin management.
   Experiment mode is free.
 - All repository content (code, comments, docs, UI text) is written in English.
+  The one exception is `README.ja.md`, a Japanese translation of `README.md`
+  requested by the owner; update it when `README.md` changes.

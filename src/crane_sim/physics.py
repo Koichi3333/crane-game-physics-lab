@@ -90,6 +90,72 @@ class PhysicsWorld:
         self.set_targets(c.home[0], c.home[1], 0.0, [c.angle_rest] * N_FINGERS)
         mujoco.mj_forward(self.model, d)
 
+    def transfer_state(self, old: "PhysicsWorld") -> None:
+        """Continue from ``old``'s state in this (rebuilt) model.
+
+        Used when a prize is added to the machine: the model is regenerated
+        with one more body, and every joint and actuator that exists in both
+        models keeps its exact position, velocity and target. Time continues.
+        """
+        m0, d0, m, d = old.model, old.data, self.model, self.data
+        width = {mujoco.mjtJoint.mjJNT_FREE: (7, 6), mujoco.mjtJoint.mjJNT_BALL: (4, 3)}
+        for j0 in range(m0.njnt):
+            name = mujoco.mj_id2name(m0, mujoco.mjtObj.mjOBJ_JOINT, j0)
+            j = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, name) if name else -1
+            if j < 0 or m.jnt_type[j] != m0.jnt_type[j0]:
+                continue
+            nq, nv = width.get(int(m0.jnt_type[j0]), (1, 1))
+            q0, q = m0.jnt_qposadr[j0], m.jnt_qposadr[j]
+            v0, v = m0.jnt_dofadr[j0], m.jnt_dofadr[j]
+            d.qpos[q:q + nq] = d0.qpos[q0:q0 + nq]
+            d.qvel[v:v + nv] = d0.qvel[v0:v0 + nv]
+        for a0 in range(m0.nu):
+            name = mujoco.mj_id2name(m0, mujoco.mjtObj.mjOBJ_ACTUATOR, a0)
+            a = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_ACTUATOR, name) if name else -1
+            if a >= 0:
+                d.ctrl[a] = d0.ctrl[a0]
+        d.time = d0.time
+        mujoco.mj_forward(m, d)
+
+    def lower_until_contact(self, prize_id: str, step: float = 0.004, clearance: float = 0.02,
+                            floor_z: float = 0.0) -> bool:
+        """Place a just-added prize: lower it from its spawn pose until it would
+        touch something, then leave ``clearance`` metres to fall.
+
+        Only for setting up a new body before the simulation continues (it has
+        not existed for the physics yet). Returns False if it already touches
+        something at the spawn pose.
+        """
+        m, d = self.model, self.data
+        a = self.prize_qadr[prize_id]
+        mujoco.mj_forward(m, d)
+        if self.body_contacts(prize_id):
+            return False
+        z0 = d.qpos[a + 2]
+        z = z0
+        while z - step > floor_z:
+            d.qpos[a + 2] = z - step
+            mujoco.mj_forward(m, d)
+            if self.body_contacts(prize_id):
+                break
+            z -= step
+        d.qpos[a + 2] = min(z0, z + clearance)
+        mujoco.mj_forward(m, d)
+        return not self.body_contacts(prize_id)
+
+    def body_contacts(self, body_name: str) -> list[str]:
+        """Names of bodies currently in contact with ``body_name`` (after mj_forward)."""
+        m, d = self.model, self.data
+        b = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, body_name)
+        out = []
+        for i in range(d.ncon):
+            con = d.contact[i]
+            b1, b2 = int(m.geom_bodyid[con.geom1]), int(m.geom_bodyid[con.geom2])
+            if b in (b1, b2) and con.dist < 0:
+                other = b2 if b1 == b else b1
+                out.append(mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, other) or "world")
+        return out
+
     # ------------------------------------------------------------- control
     def set_targets(self, x: float, y: float, z: float, fingers: list[float]) -> None:
         d = self.data
@@ -162,6 +228,8 @@ class PhysicsWorld:
         body = self.prize_body[prize_id]
         R = self.data.xmat[body].reshape(3, 3)
         c = self.data.xpos[body]
+        if prize.shape == "plush":
+            return self._cluster_points(body)
         if prize.shape == "box":
             hx, hy, hz = (s / 2 for s in prize.size)
             local = np.array(
@@ -181,6 +249,29 @@ class PhysicsWorld:
                 [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float
             )
         return c + local @ R.T
+
+    _AXES6 = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float)
+
+    def _cluster_points(self, body: int) -> np.ndarray:
+        """Extreme points of a body made of spheres and capsules (a plush).
+
+        For each part: its centre (sphere) or end points (capsule), pushed out
+        by the radius along each world axis. The world-axis extremes of the
+        whole body are among these points.
+        """
+        m, d = self.model, self.data
+        pts = []
+        for g in range(m.body_geomadr[body], m.body_geomadr[body] + m.body_geomnum[body]):
+            r = m.geom_size[g][0]
+            c = d.geom_xpos[g]
+            if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_CAPSULE:
+                axis = d.geom_xmat[g].reshape(3, 3)[:, 2] * m.geom_size[g][1]
+                centres = (c - axis, c + axis)
+            else:
+                centres = (c,)
+            for cc in centres:
+                pts.append(cc + r * self._AXES6)
+        return np.vstack(pts)
 
     def finger_contacts(self) -> list[FingerContact]:
         """Contacts between each finger and anything else, with normal forces."""
@@ -212,6 +303,44 @@ class PhysicsWorld:
                 if cb in claw and ob not in claw:
                     touched.add(mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, ob) or "world")
         return touched
+
+    def contacts(self, limit: int = 48) -> list[dict]:
+        """Active contacts with the force acting on the moving body (experiment view).
+
+        ``force`` is the full contact force (normal and friction) in the world
+        frame, in newtons, acting on ``body`` and exerted by ``other``. The
+        moving body is the prize if one is involved, otherwise the claw part.
+        """
+        m, d = self.model, self.data
+        prizes = set(self.prize_body.values())
+        out: list[dict] = []
+        for i in range(d.ncon):
+            con = d.contact[i]
+            if con.exclude:
+                continue
+            if len(out) >= limit:
+                break
+            b1, b2 = int(m.geom_bodyid[con.geom1]), int(m.geom_bodyid[con.geom2])
+            mujoco.mj_contactForce(m, d, i, self._contact_force)
+            frame = con.frame.reshape(3, 3)
+            # MuJoCo: the normal points from geom1 to geom2; this is the force on geom2
+            f = self._contact_force[:3] @ frame
+            if b2 in prizes or (b1 not in prizes and b2 != 0):
+                body, other = b2, b1
+            else:
+                body, other, f = b1, b2, -f
+            name = lambda b: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b) or "world"  # noqa: E731
+            out.append({
+                "body": name(body),
+                "other": name(other),
+                "pos": [round(float(v), 5) for v in con.pos],
+                "force": [round(float(v), 4) for v in f],
+            })
+        return out
+
+    def centres_of_mass(self) -> dict[str, list[float]]:
+        """World position of each prize's centre of mass."""
+        return {p: [round(float(v), 5) for v in self.data.xipos[b]] for p, b in self.prize_body.items()}
 
     def body_poses(self) -> list[BodyPose]:
         """Poses of every moving body for the renderer (MuJoCo world frame, wxyz)."""

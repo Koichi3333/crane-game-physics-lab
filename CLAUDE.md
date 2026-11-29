@@ -8,7 +8,7 @@ experiment.
 ## Status
 
 Phases 1–3 (physics, Blender assets, browser game) are implemented and tested;
-Phase 4 (experiment tooling) has started. See `docs/PROGRESS.md`.
+Phase 4 (experiment tooling) is mostly done. See `docs/PROGRESS.md`.
 
 ## Commands
 
@@ -18,9 +18,10 @@ uv run pytest                             # all tests (~40 s); -m "not slow" for
 uv run python -m crane_sim build-models   # regenerate models/*.xml after changing the generator or scenarios
 uv run python -m crane_sim demo           # one scripted coin play
 uv run python scripts/bridge_difficulty.py
+uv run python scripts/plush_difficulty.py  # win rate per plush kind
 uv run python -m crane_backend            # game server on :8000 (serves frontend/dist)
 (cd frontend && npm ci && npm test && npm run typecheck && npm run build)
-(cd frontend && npm run e2e)              # browser end-to-end (~2 min)
+(cd frontend && npm run e2e)              # browser end-to-end (~5 min)
 BLENDER=/path/to/blender scripts/build_assets.sh   # after changing scenarios/generator/blender scripts
 ```
 
@@ -32,11 +33,16 @@ BLENDER=/path/to/blender scripts/build_assets.sh   # after changing scenarios/ge
 - `src/crane_sim/detection.py`: acquisition judgement from physical state.
 - `src/crane_sim/controller.py`: claw state machine (simulation time only).
 - `src/crane_sim/game.py`: coins, counters, message validation, reconnect, experiment mode.
+- `src/crane_sim/params.py`: what experiment mode may change, validation, geometry offsets (D16).
+- `src/crane_sim/plush.py`: plush kinds as sphere/capsule clusters and their mass properties (D18).
+  Dropping plush in: `Game._on_add_prize`, `PhysicsWorld.transfer_state` (D19).
 - `src/crane_sim/autoplay.py`: scripted player for tests and experiments.
 - `src/crane_sim/layout.py`, `coords.py`, `gltf.py`: physics → Blender layout, axis conversion, GLB reading.
 - `blender/`: `build_scene.py` (layout → .blend), `export_scene.py` (validate → GLB + manifest), `render_preview.py`.
 - `backend/crane_backend/server.py`: sessions, real-time loop, WebSocket protocol.
-- `frontend/src/`: `main.ts` (UI wiring), `scene.ts` (Three.js), `interp.ts`, `net.ts`, `input.ts`, `coords.ts`.
+- `frontend/src/`: `main.ts` (UI wiring), `scene.ts` (Three.js, contact overlays), `interp.ts`, `net.ts`,
+  `input.ts`, `coords.ts`, `hud.ts` (countdown and parameter helpers).
+- `README.ja.md` is the Japanese translation of `README.md` (the only non-English file); keep it in sync.
 
 ## Constraints
 

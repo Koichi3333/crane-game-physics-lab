@@ -16,6 +16,12 @@
         <div id="viewport" class="viewport" aria-label="3D view of the claw machine"></div>
         <div id="toasts" class="toasts" aria-live="polite"></div>
         <div id="banner" class="banner" hidden></div>
+        <div id="timer" class="timer" hidden aria-live="off">
+          <span class="timer-label">TIME</span>
+          <strong id="timer-value">30</strong>
+          <div class="timer-bar"><i id="timer-fill"></i></div>
+        </div>
+        <div id="paused-badge" class="paused-badge" hidden>PAUSED</div>
         <nav class="views" aria-label="Camera">
           <button data-view="front" class="active">Front</button>
           <button data-view="side">Side</button>
@@ -44,6 +50,23 @@
           <li data-phase="CLOSE">Close</li><li data-phase="LIFT">Lift</li><li data-phase="RETURN">Return</li>
           <li data-phase="RELEASE">Release</li><li data-phase="SETTLE">Judge</li>
         </ol>
+        <section id="exp-panel" class="exp" hidden aria-label="Experiment tools">
+          <h3>Experiment tools</h3>
+          <div class="simctl">
+            <button id="pause" type="button">Pause</button>
+            <button id="step" type="button" disabled>Step 20 ms</button>
+            <label>Speed <select id="speed"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="show-contacts" /> Contact points and forces</label>
+          <label class="check"><input type="checkbox" id="show-com" /> Centre of mass</label>
+          <p id="contact-summary" class="small"></p>
+          <div id="params" class="params"></div>
+          <div class="param-actions">
+            <button id="apply" type="button">Apply and reset</button>
+            <button id="defaults" type="button">Defaults</button>
+          </div>
+          <p class="small">Parameters take effect when the stage is rebuilt (while idle). Keys: P pause, N step.</p>
+        </section>
         <details class="settings">
           <summary>Experiment mode / stage / settings</summary>
           <div class="seg" role="group" aria-label="Mode">
@@ -51,6 +74,15 @@
             <button id="mode-exp">Experiment (free)</button>
           </div>
           <label>Stage <select id="stage"></select></label>
+          <fieldset id="stock" class="stock">
+            <legend>Drop in a plush</legend>
+            <div class="stock-row">
+              <select id="stock-kind" aria-label="Plush kind"></select>
+              <button id="stock-random" type="button">Random spot</button>
+              <button id="stock-pick" type="button">Pick a spot</button>
+            </div>
+            <p id="stock-info" class="small"></p>
+          </fieldset>
           <button id="reset">Reset stage</button>
           <label class="check"><input type="checkbox" id="show-col" /> Show collision shapes</label>
           <label class="check"><input type="checkbox" id="sound" checked /> Sound</label>

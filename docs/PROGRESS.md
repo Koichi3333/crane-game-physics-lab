@@ -9,7 +9,7 @@ Read this before starting work; append to it when you finish (AGENTS.md).
 | 1 Physics PoC | **done**: P01–P07 and C01–C06 pass headless |
 | 2 Visuals | **done**: Blender scene builder, exporter, GLB + manifest, P08 checks |
 | 3 Game | **done**: FastAPI WebSocket backend, Three.js client, coin flow; end-to-end test in a real browser |
-| 4 Experiments | started: free trials, separate counters, collision-shape view. Parameter panel, contact/force display, pause/step not started |
+| 4 Experiments | **mostly done**: parameter panel (D16), contact points and forces, centre of mass, pause / step / slow motion (D17). Condition comparison and recording not started |
 | 5 AI | not started |
 
 ## How to run
@@ -26,12 +26,12 @@ Development with hot reload: run the backend as above and `cd frontend && npm ru
 Tests:
 
 ```bash
-uv run pytest                                    # Python: physics, game, assets, backend (~45 s)
+uv run pytest                                    # Python: physics, game, assets, backend, experiment tools (~45 s)
 uv run pytest -m "not slow"                      # quick (~15 s)
 BLENDER=/path/to/blender uv run pytest -m blender   # exporter rule checks (needs Blender 4.2)
 (cd frontend && npm test)                        # Vitest unit tests incl. P08 shared fixtures
 (cd frontend && npm run typecheck)
-(cd frontend && npm run e2e)                     # Playwright: coin → aim → drop → result → resume (~2 min)
+(cd frontend && npm run e2e)                     # Playwright: game flow and experiment tools (~5 min)
 ```
 
 Assets (only after changing scenarios, the generator or the Blender scripts):
@@ -42,10 +42,13 @@ BLENDER=/path/to/blender-4.2/blender scripts/build_assets.sh [--preview]
 
 ## Latest results (2026-11-29, Codespace: 2 vCPU, Linux x86_64)
 
-- `BLENDER=... uv run pytest`: **92 passed** (49.8 s); without Blender the exporter test is skipped.
-- `npm test`: 10 passed; `npm run typecheck`: clean; `npm run e2e`: 1 passed (2.3 min, software WebGL).
+- `BLENDER=... uv run pytest`: **128 passed** (64.6 s); without Blender the exporter test is skipped.
+- `npm test`: 14 passed; `npm run typecheck`: clean; `npm run e2e`: 3 passed (game 3.3 min, experiment 2.4 min,
+  plush 2.2 min; software WebGL,
+  one worker: two real-time simulations in parallel starved each other on this 2 vCPU host).
 - Bridge difficulty: greedy look-ahead wins on play 3; 1 of 299 first-play aim points wins.
 - Flat grasp: 18 of 25 aim points within ±2 cm deliver the ball.
+- Plush (torque 0.10 N·m, 4 yaws x 25 aim points): bear 46 %, bunny 25 % (D18).
 
 ## Phase 2 notes
 
@@ -64,24 +67,46 @@ BLENDER=/path/to/blender-4.2/blender scripts/build_assets.sh [--preview]
   the browser: coin → aim → drop → result → resume → next coin (`frontend/e2e`).
 - Refunds: a play interrupted by a physics error returns its coin (D11).
 
+## Phase 4 notes
+
+- AIM countdown in the viewport (`state.timer`), from simulation time (D17).
+- Parameters: registry in `src/crane_sim/params.py`, sent in `hello.tunables`; current values in
+  `state.params`. Only the bar gap changes geometry; the client follows it with
+  `state.geom_offsets` and `manifest.static_follow` (D16).
+- Experiment-only state: `contacts` (point, force on the moving body, N) and `com`.
+- `{"type": "sim_control", "pause": bool, "speed": 1|0.5|0.25|0.1, "step": 1..50}`.
+- Tests: `tests/test_experiment.py`, `tests/test_backend.py` (sim control over the wire),
+  `frontend/src/hud.test.ts`, `frontend/e2e/experiment.spec.ts`.
+
+## Plush notes
+
+- Stage `plush`: two bears (fairly stable) and two bunnies (top-heavy, slippery), D18.
+  Difficulty: `uv run python scripts/plush_difficulty.py --yaw 0 --yaw 45 --yaw 90 --yaw 180`.
+- Dropping plush in while idle (`add_prize`, all stages, at most 12 prizes), D19. In the client:
+  *Experiment mode / stage / settings → Drop in a plush* (random spot, or *Pick a spot* and click).
+- Tests: `tests/test_plush.py`, `tests/test_backend.py`, P08 template checks, `frontend/e2e/plush.spec.ts`.
+
 ## Known issues / not verified
 
 - All physical values are provisional (spec §9); changes are listed in `docs/decisions.md`.
 - The end-to-end test uses software WebGL and takes about 2 minutes; frame rates were not measured
   on real GPUs.
 - Sounds are synthesized beeps; no recorded audio yet.
-- Changing bar gap or other geometry in experiment mode would need re-exported
-  visuals (the physics would change, the GLB would not). The parameter panel is
-  therefore deferred until Phase 4 decides how visuals follow geometry changes.
-- No contact-point or force-vector display yet (Phase 4).
+- Parameters that would resize or rotate geometry (prize size, bar diameter) are not offered:
+  the exported meshes cannot follow them (D16).
+- Contact arrows are drawn from 30 Hz states; fast impacts between two states are not shown.
+- Plush are rigid clusters: no squashing or floppy limbs. Difficulty was measured for a single upright
+  plush and precise aim; piles and plush lying on their side are not measured.
+- Dropped-in plush are not kept across a reset, a mode change or a server restart.
+- Exported GLBs grew to 0.9-1.5 MB per stage (plush meshes and templates).
 - Server restart loses sessions (out of MVP scope per spec §10).
 - Python test client warns that `httpx` with Starlette's TestClient is deprecated (harmless).
 
 ## Next tasks
 
-1. Phase 4: experiment panel (friction, mass, COM, torque, speed; geometry changes need a visual
-   strategy), contact points and forces streamed in experiment mode, pause / single step / slow motion.
-2. A plush stage with a jointed or capsule-cluster prize (spec §3, later).
+1. Phase 4 rest: compare conditions (run a batch of trials per parameter set and tabulate the
+   results), record and replay a trial (`Game.replay` exists; needs a UI and a file format).
+2. Softer plush: jointed limbs or squashable contacts; measure difficulty in piles.
 3. Phase 5: Gymnasium wrapper around `Game` (no coins), recorder.
 
 ## History
@@ -90,3 +115,7 @@ BLENDER=/path/to/blender-4.2/blender scripts/build_assets.sh [--preview]
 - 2026-11-29: Phase 1 implemented (physics core, state machine, coin session, acceptance tests).
 - 2026-11-29: Refund on physics error (user decision). Phase 2 (Blender pipeline, assets, P08)
   and Phase 3 (backend, browser game, e2e) implemented.
+- 2026-11-29: AIM countdown (user request), Japanese README (`README.ja.md`, user request),
+  Phase 4 experiment tools (parameters, contact forces, centre of mass, pause / step / slow motion).
+- 2026-11-29: Plush stage with two kinds, one unstable, and dropping plush into the machine
+  (user requests, D18, D19).

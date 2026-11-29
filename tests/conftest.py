@@ -15,3 +15,8 @@ def bridge() -> Scenario:
 @pytest.fixture
 def flat() -> Scenario:
     return Scenario.load(ROOT / "scenarios/flat_grasp.yaml")
+
+
+@pytest.fixture
+def plush_stage() -> Scenario:
+    return Scenario.load(ROOT / "scenarios/plush.yaml")

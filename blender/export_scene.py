@@ -29,24 +29,24 @@ if "--out" not in argv:
 OUT = os.path.abspath(argv[argv.index("--out") + 1])
 os.makedirs(OUT, exist_ok=True)
 
-PREFIXES = ("VIS_", "COL_", "JNT_", "SITE_", "BODY_", "GRP_")
+PREFIXES = ("VIS_", "COL_", "JNT_", "SITE_", "BODY_", "GRP_", "TPL_")
 COL_TYPES = {"box", "plane", "sphere", "cylinder", "capsule"}
 errors: list[str] = []
 objects = list(bpy.data.objects)
 
 
 def owner(ob):
-    """The BODY_ node or GRP_Static that an object moves with."""
+    """The BODY_ node, TPL_ template or GRP_Static that an object moves with."""
     p = ob.parent
     while p is not None:
-        if p.name.startswith("BODY_") or p.name == "GRP_Static":
+        if p.name.startswith(("BODY_", "TPL_")) or p.name == "GRP_Static":
             return p
         p = p.parent
     return None
 
 
 # ------------------------------------------------------------- validation
-bodies, geoms = {}, {}
+bodies, geoms, templates = {}, {}, {}
 for ob in objects:
     if not ob.name.startswith(PREFIXES):
         errors.append(f"{ob.name}: unknown name prefix (expected one of {', '.join(PREFIXES)})")
@@ -60,7 +60,7 @@ for ob in objects:
         if any(abs(s - 1.0) > 1e-6 for s in ob.scale):
             errors.append(f"{ob.name}: unapplied scale {tuple(round(s, 4) for s in ob.scale)}")
         if owner(ob) is None:
-            errors.append(f"{ob.name}: not parented under a BODY_ node or GRP_Static")
+            errors.append(f"{ob.name}: not parented under a BODY_ node, a TPL_ template or GRP_Static")
     if ob.name.startswith("BODY_"):
         b = ob.get("mj_body")
         if not b:
@@ -71,6 +71,13 @@ for ob in objects:
             bodies[b] = ob
         if any(abs(s - 1.0) > 1e-6 for s in ob.scale):
             errors.append(f"{ob.name}: body nodes must have unit scale")
+    if ob.name.startswith("TPL_"):
+        if not ob.get("template_kind"):
+            errors.append(f"{ob.name}: missing custom property template_kind")
+        else:
+            templates[ob["template_kind"]] = ob
+        if any(abs(s - 1.0) > 1e-6 for s in ob.scale):
+            errors.append(f"{ob.name}: template nodes must have unit scale")
     if ob.name.startswith("COL_"):
         g, t = ob.get("mj_geom"), ob.get("mj_type")
         if not g:
@@ -120,9 +127,9 @@ for layer_coll in bpy.context.view_layer.layer_collection.children:
 
 visual = os.path.join(OUT, "scene.glb")
 collision = os.path.join(OUT, "collision.glb")
-select(lambda o: o.name.startswith(("GRP_", "BODY_", "VIS_")))
+select(lambda o: o.name.startswith(("GRP_", "BODY_", "VIS_", "TPL_")))
 export(visual)
-select(lambda o: o.name.startswith(("GRP_Static", "BODY_", "COL_", "JNT_", "SITE_")))
+select(lambda o: o.name.startswith(("GRP_Static", "BODY_", "COL_", "JNT_", "SITE_", "TPL_")))
 export(collision)
 
 
@@ -163,18 +170,39 @@ manifest = {
             "initial_quat_wxyz": r(node.matrix_world.to_quaternion()),
             "visual_nodes": children_of(node, "VIS_"),
             "collision_nodes": children_of(node, "COL_"),
+            **({"kind": node["mj_kind"]} if node.get("mj_kind") else {}),
         }
         for b, node in sorted(bodies.items())
     ],
     "collision_geoms": [
         {"node": ob.name, "geom": g, "type": ob["mj_type"], "size": r(ob["mj_size"]),
          "body": owner(ob)["mj_body"] if owner(ob).name.startswith("BODY_") else "world"}
-        for g, ob in sorted(geoms.items())
+        for g, ob in sorted(geoms.items()) if not owner(ob).name.startswith("TPL_")
+    ],
+    # plush kinds the client can clone for a plush dropped in at run time
+    "prize_templates": [
+        {
+            "kind": kind,
+            "node": node.name,
+            "visual_nodes": children_of(node, "VIS_"),
+            "collision": [
+                {"node": ob.name, "geom": ob["mj_geom"], "type": ob["mj_type"], "size": r(ob["mj_size"]),
+                 "pos": r(ob.matrix_local.translation),
+                 "quat_wxyz": r(ob.matrix_local.to_quaternion())}
+                for ob in sorted(objects, key=lambda o: o.name)
+                if ob.name.startswith("COL_") and owner(ob) is node
+            ],
+        }
+        for kind, node in sorted(templates.items())
     ],
     "stretch": [
         {"node": ob.name, "from_body": owner(ob)["mj_body"], "to_body": ob["stretch_to_body"],
          "axis": "-Z of the from_body frame", "unit_length": 1.0}
         for ob in objects if ob.get("stretch_to_body")
+    ],
+    "static_follow": [
+        {"node": ob.name, "geom": ob["follows_geom"]}
+        for ob in sorted(objects, key=lambda o: o.name) if ob.get("follows_geom")
     ],
     "sites": [
         {"node": ob.name, "kind": ob.get("kind", ""), "center": r(ob.matrix_world.translation),
@@ -191,4 +219,5 @@ missing = [p for p in (visual, collision, os.path.join(OUT, "manifest.json")) if
 if missing:
     print(f"EXPORT FAILED: empty output {missing}")
     raise SystemExit(1)
-print(f"exported {OUT}: {len(bodies)} bodies, {len(geoms)} collision geoms")
+print(f"exported {OUT}: {len(bodies)} bodies, {len(manifest['collision_geoms'])} collision geoms, "
+      f"{len(templates)} plush templates")

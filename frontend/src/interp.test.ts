@@ -32,6 +32,18 @@ describe("StateBuffer", () => {
     expect(b.poses(0.02).get("claw_head")!.pos[0]).toBe(0);
   });
 
+  it("follows slow motion and stops while paused", () => {
+    const b = new StateBuffer(0.1);
+    const slow = { ...state(3.0, 0), sim: { paused: false, speed: 0.25 } };
+    b.push(slow, 30);
+    expect(b.renderTime(30.2)).toBeCloseTo(3.0 + 0.2 * 0.25 - 0.1 * 0.25, 12);
+    b.push({ ...state(3.1, 0), sim: { paused: true, speed: 0.25 } }, 31);
+    expect(b.renderTime(31.2)).toBeCloseTo(3.1, 12); // paused: exactly the newest state
+    expect(b.stateAt(3.05)!.time).toBe(3.0);
+    expect(b.stateAt(3.1)!.time).toBe(3.1);
+    expect(b.stateAt(1)!.time).toBe(3.0); // before the buffer: the oldest state
+  });
+
   it("nlerp takes the short arc and stays normalised", () => {
     const q = nlerpQuat([1, 0, 0, 0], [-Math.SQRT1_2, 0, 0, -Math.SQRT1_2], 0.5);
     expect(Math.hypot(...q)).toBeCloseTo(1, 12);

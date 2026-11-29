@@ -1,0 +1,181 @@
+"""Plush prizes (D18) and dropping plush into the machine (D19)."""
+
+import mujoco
+import numpy as np
+import pytest
+
+from crane_sim import plush
+from crane_sim.controller import Phase
+from crane_sim.game import MAX_PRIZES, Game
+from crane_sim.physics import PhysicsWorld
+from crane_sim.scenario import Scenario, ScenarioError
+
+from helpers import events, wait_idle, wait_phase
+
+
+# ------------------------------------------------------------- the model
+def test_plush_mass_properties_come_from_the_parts(plush_stage):
+    world = PhysicsWorld(plush_stage)
+    m = world.model
+    for p in plush_stage.prizes:
+        b = world.prize_body[p.id]
+        mp = plush.mass_properties(p.kind, p.mass)
+        assert m.body_mass[b] == pytest.approx(p.mass)
+        np.testing.assert_allclose(m.body_ipos[b], mp["ipos"], atol=1e-9)
+        # the geoms carry no extra mass
+        geoms = range(m.body_geomadr[b], m.body_geomadr[b] + m.body_geomnum[b])
+        assert len(geoms) == len(plush.kind(p.kind).parts)
+    bear, bunny = plush.mass_properties("bear", 0.14), plush.mass_properties("bunny", 0.12)
+    # the bunny's bean-filled head puts its centre of mass much higher
+    assert bunny["ipos"][2] > bear["ipos"][2] + 0.03
+
+
+def test_plush_sit_still_on_the_deck(plush_stage):
+    world = PhysicsWorld(plush_stage)
+    start = {p: world.prize_pose(p) for p in world.prize_ids}
+    world.step(2500)  # 5 s
+    for p in world.prize_ids:
+        np.testing.assert_allclose(world.prize_pose(p).pos, start[p].pos, atol=1.5e-3)
+        lin, ang = world.prize_velocity(p)
+        assert lin < 1e-3 and ang < 1e-2
+
+
+def test_plush_points_bound_every_part(plush_stage):
+    world = PhysicsWorld(plush_stage)
+    world.step(200)
+    m, d = world.model, world.data
+    for p in plush_stage.prizes:
+        pts = world.prize_points(p.id)
+        b = world.prize_body[p.id]
+        for g in range(m.body_geomadr[b], m.body_geomadr[b] + m.body_geomnum[b]):
+            # the geom's own world AABB lies inside the points' AABB
+            r = m.geom_size[g][0]
+            c = d.geom_xpos[g]
+            assert np.all(pts.min(axis=0) <= c - r + 1e-9) and np.all(pts.max(axis=0) >= c + r - 1e-9)
+
+
+def test_unknown_plush_kind_is_rejected(plush_stage):
+    data = plush_stage.to_dict()
+    data["prizes"][0]["kind"] = "dragon"
+    with pytest.raises(ScenarioError):
+        Scenario.from_dict(data)
+
+
+@pytest.mark.slow
+def test_bear_is_easier_than_bunny_but_neither_is_easy(plush_stage):
+    """Grid of well-aimed plays (scripts/plush_difficulty.py): the bunny is the unstable one."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from plush_difficulty import one, single
+
+    rates = {}
+    for kind in ("bear", "bunny"):
+        s = single(plush_stage, kind)
+        offs = np.linspace(-0.02, 0.02, 4)
+        wins = [one((s, float(dx), float(dy)))["won"] for dy in offs for dx in offs]
+        rates[kind] = sum(wins) / len(wins)
+    assert rates["bear"] > rates["bunny"]
+    assert rates["bear"] <= 0.7, "the bear should not be a sure thing"
+    assert rates["bunny"] > 0.0, "the bunny must still be winnable"
+
+
+# ------------------------------------------------------------- drop in
+def test_drop_in_keeps_everything_else_exactly(plush_stage):
+    game = Game(plush_stage)
+    game.advance(0.5)
+    before = game.physics.state_vector().copy()
+    ids = list(game.physics.prize_ids)
+    poses = {p: game.physics.prize_pose(p) for p in ids}
+    t = game.physics.time
+    r = game.handle({"type": "add_prize", "kind": "bunny", "pos": [0.0, 0.05]})
+    ev = events(r, "prize_added")[0]
+    assert ev["id"] == "bunny_003" and ev["kind"] == "bunny"
+    assert game.physics.time == t
+    assert {p: game.physics.prize_pose(p) for p in ids} == poses
+    assert game.physics.prize_ids == ids + ["bunny_003"]
+    assert len(game.physics.state_vector()) == len(before) + 13  # one more free joint (7 qpos + 6 qvel)
+    st = game.state()
+    assert st["prize_kinds"]["bunny_003"] == "bunny" and st["prizes_remaining"] == 5
+    # it falls in and comes to rest on the deck
+    game.advance(4.0)
+    pose = game.physics.prize_pose("bunny_003")
+    assert pose.pos[2] < 0.40 and game.physics.prize_velocity("bunny_003")[0] < 0.01
+
+
+def test_drop_in_rules(plush_stage):
+    game = Game(plush_stage)
+    assert events(game.handle({"type": "add_prize", "kind": "dragon"}), "input_rejected")[0]["reason"] == "invalid_kind"
+    for pos, reason in (([-0.3, -0.25], "over_exit"), ([0.45, 0.0], "outside_play_field"),
+                        ([0.0, float("nan")], "invalid_pos"), (["a", 0], "invalid_pos")):
+        r = game.handle({"type": "add_prize", "kind": "bear", "pos": pos})
+        assert events(r, "input_rejected")[0]["reason"] == reason, pos
+    # dropping onto another plush puts it on top, never inside
+    r = game.handle({"type": "add_prize", "kind": "bear", "pos": [0.02, 0.13]})
+    assert events(r, "prize_added")
+    assert game.physics.prize_pose("bear_003").pos[2] > game.physics.prize_pose("bear_001").pos[2] + 0.08
+    assert not game.physics.body_contacts("bear_003")
+    # not while a play is running
+    game.handle({"type": "coin_insert", "request_id": "c-1"})
+    wait_phase(game, Phase.AIM)
+    r = game.handle({"type": "add_prize", "kind": "bear"})
+    assert events(r, "input_rejected")[0]["reason"] == "only_when_idle"
+    game.handle({"type": "input", "seq": 1, "move": [0, 0], "action": "drop"})
+    wait_idle(game)
+    # coins are untouched by stocking the machine
+    assert game.credits.coins_used == 1
+
+
+def test_machine_full_and_reset_restores_the_stage(plush_stage):
+    game = Game(plush_stage)
+    added = []
+    for i in range(MAX_PRIZES):
+        r = game.handle({"type": "add_prize", "kind": ("bear", "bunny")[i % 2]})
+        if events(r, "prize_added"):
+            added.append(events(r, "prize_added")[0]["id"])
+        game.advance(0.6)
+    assert len(game.scenario.prizes) == MAX_PRIZES
+    assert events(game.handle({"type": "add_prize", "kind": "bear"}), "input_rejected")[0]["reason"] == "machine_full"
+    game.advance(1.0)  # a crowded machine stays stable
+    game.handle({"type": "reset"})
+    assert [p.id for p in game.scenario.prizes] == [p.id for p in plush_stage.prizes]
+    assert game.added == []
+
+
+def test_drop_in_replays_identically(plush_stage):
+    game = Game(plush_stage)
+    game.advance(0.3)
+    game.handle({"type": "add_prize", "kind": "bear"})
+    game.advance(0.5)
+    game.handle({"type": "add_prize", "kind": "bunny"})
+    game.advance(1.0)
+    replay = Game.replay(plush_stage, game.input_log, game.tick)
+    np.testing.assert_array_equal(replay.physics.state_vector(), game.physics.state_vector())
+
+
+def test_drop_in_works_on_every_stage(bridge, flat):
+    for s, pos in ((bridge, [0.0, 0.0]), (flat, [0.15, 0.1])):
+        game = Game(s)
+        r = game.handle({"type": "add_prize", "kind": "bear", "pos": pos})
+        assert events(r, "prize_added"), r
+        game.advance(3.0)
+        # it comes to rest wherever the physics takes it (on the bridge a round,
+        # tilted bear may roll off the box top and fall into the pit)
+        assert game.physics.prize_velocity("bear_001")[0] < 0.01
+    assert game.physics.prize_pose("bear_001").pos[2] > 0.3  # flat stage: on the deck
+
+
+def test_acquisitions_after_drop_in_are_not_credited_to_an_old_play(plush_stage):
+    game = Game(plush_stage)
+    game.handle({"type": "coin_insert", "request_id": "c-1"})
+    wait_phase(game, Phase.AIM)
+    game.handle({"type": "input", "seq": 1, "move": [0, 0], "action": "drop"})
+    wait_idle(game)
+    assert game.last_play is not None
+    game.handle({"type": "add_prize", "kind": "bear"})
+    assert game.last_play is None
+    ev = game._credit("bear_001")[0]
+    assert ev["note"].startswith("acquired before any play") and game.credits.obtained == 0
+    # (the internal credit call above only checks the attribution rule)
+    assert mujoco.mj_name2id(game.physics.model, mujoco.mjtObj.mjOBJ_BODY, "bear_003") >= 0
