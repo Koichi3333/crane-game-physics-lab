@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 270" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1000" height="270" fill="#ffffff"/>
+  <g>
+    <rect x="10" y="10" width="235" height="250" rx="12" fill="#f3f6f8" stroke="#cfdbe0" stroke-width="2"/>
+    <text x="127" y="42" font-size="20" font-weight="bold" fill="#1d3447" text-anchor="middle">Bridge</text>
+    <rect x="55" y="95" width="14" height="110" fill="#506070"/><rect x="185" y="95" width="14" height="110" fill="#506070"/>
+    <polygon points="45,125 190,105 205,160 70,180" fill="#d6a050" stroke="#a87830"/>
+    <text x="127" y="240" font-size="14" fill="#506070" text-anchor="middle">push and rotate the box</text>
+  </g>
+  <g>
+    <rect x="260" y="10" width="235" height="250" rx="12" fill="#f3f6f8" stroke="#cfdbe0" stroke-width="2"/>
+    <text x="377" y="42" font-size="20" font-weight="bold" fill="#1d3447" text-anchor="middle">Plush</text>
+    <g fill="#d6a050" stroke="#506070">
+      <circle cx="350" cy="80" r="14"/><circle cx="404" cy="80" r="14"/><circle cx="377" cy="100" r="28"/>
+      <circle cx="377" cy="160" r="42"/><circle cx="330" cy="150" r="15"/><circle cx="424" cy="150" r="15"/>
+      <circle cx="355" cy="205" r="16"/><circle cx="399" cy="205" r="16"/>
+    </g>
+    <text x="377" y="245" font-size="14" fill="#506070" text-anchor="middle">grasp and hook</text>
+  </g>
+  <g>
+    <rect x="510" y="10" width="235" height="250" rx="12" fill="#f3f6f8" stroke="#cfdbe0" stroke-width="2"/>
+    <text x="627" y="42" font-size="20" font-weight="bold" fill="#1d3447" text-anchor="middle">Slide</text>
+    <line x1="540" y1="95" x2="715" y2="215" stroke="#506070" stroke-width="8"/>
+    <rect x="585" y="70" width="55" height="55" fill="#d6a050" stroke="#a87830" transform="rotate(34 612 97)"/>
+    <line x1="650" y1="160" x2="690" y2="188" stroke="#007a7a" stroke-width="3" marker-end="url(#m)"/>
+    <text x="627" y="245" font-size="14" fill="#506070" text-anchor="middle">push it down the slope</text>
+  </g>
+  <g>
+    <rect x="760" y="10" width="230" height="250" rx="12" fill="#f3f6f8" stroke="#cfdbe0" stroke-width="2"/>
+    <text x="875" y="42" font-size="20" font-weight="bold" fill="#1d3447" text-anchor="middle">Ball holes</text>
+    <g fill="#ffffff" stroke="#506070" stroke-width="2">
+      <circle cx="835" cy="125" r="17"/><circle cx="875" cy="125" r="17"/><circle cx="915" cy="125" r="17"/>
+      <circle cx="835" cy="165" r="17"/><circle cx="915" cy="165" r="17"/>
+      <circle cx="835" cy="205" r="17"/><circle cx="875" cy="205" r="17"/><circle cx="915" cy="205" r="17"/>
+    </g>
+    <circle cx="875" cy="165" r="17" fill="#007a7a" stroke="#506070" stroke-width="2"/>
+    <circle cx="875" cy="72" r="15" fill="#d6a050"/>
+    <line x1="875" y1="88" x2="875" y2="140" stroke="#007a7a" stroke-width="3" marker-end="url(#m)"/>
+    <text x="875" y="245" font-size="14" fill="#506070" text-anchor="middle">drop a ball in a hole</text>
+  </g>
+  <defs><marker id="m" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#007a7a"/></marker></defs>
+</svg>

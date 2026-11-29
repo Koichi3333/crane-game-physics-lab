@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Crane Physics Lab</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23e8509a'/><path d='M16 5v9M10 22l6-8 6 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/></svg>" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>CRANE PHYSICS LAB</h1>
+      <div id="status-line" class="status-line">Connecting…</div>
+    </header>
+    <main class="layout">
+      <section class="viewport-wrap">
+        <div id="viewport" class="viewport" aria-label="3D view of the claw machine"></div>
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+        <div id="banner" class="banner" hidden></div>
+        <nav class="views" aria-label="Camera">
+          <button data-view="front" class="active">Front</button>
+          <button data-view="side">Side</button>
+          <button data-view="top">Top</button>
+          <button data-view="free">Free</button>
+        </nav>
+      </section>
+      <aside class="panel">
+        <h2>Control panel</h2>
+        <div class="counters">
+          <div><span id="label-coins">Coins used</span><strong id="coins">0</strong></div>
+          <div><span id="label-won">Prizes won</span><strong id="won">0</strong></div>
+        </div>
+        <p class="lifetime">All-time prizes on this browser: <span id="lifetime">0</span></p>
+        <button id="coin" class="coin-btn" disabled><span class="coin-icon" aria-hidden="true"></span><span id="coin-label">Insert coin (1 play)</span></button>
+        <p id="hint" class="hint">Insert a coin to unlock the controls.</p>
+        <div class="pad" role="group" aria-label="Claw controls">
+          <button class="dir" data-dir="0,1" aria-label="Move back" disabled>▲</button>
+          <button class="dir" data-dir="-1,0" aria-label="Move left" disabled>◀</button>
+          <button id="drop" class="drop" disabled>Drop</button>
+          <button class="dir" data-dir="1,0" aria-label="Move right" disabled>▶</button>
+          <button class="dir" data-dir="0,-1" aria-label="Move forward" disabled>▼</button>
+        </div>
+        <ol id="phases" class="phases" aria-label="Machine state">
+          <li data-phase="WAIT_COIN">Coin</li><li data-phase="AIM">Aim</li><li data-phase="DESCEND">Descend</li>
+          <li data-phase="CLOSE">Close</li><li data-phase="LIFT">Lift</li><li data-phase="RETURN">Return</li>
+          <li data-phase="RELEASE">Release</li><li data-phase="SETTLE">Judge</li>
+        </ol>
+        <details class="settings">
+          <summary>Experiment mode / stage / settings</summary>
+          <div class="seg" role="group" aria-label="Mode">
+            <button id="mode-game" class="active">Game</button>
+            <button id="mode-exp">Experiment (free)</button>
+          </div>
+          <label>Stage <select id="stage"></select></label>
+          <button id="reset">Reset stage</button>
+          <label class="check"><input type="checkbox" id="show-col" /> Show collision shapes</label>
+          <label class="check"><input type="checkbox" id="sound" checked /> Sound</label>
+          <p class="small">Keys: arrows / WASD move, Space drops, C inserts a coin. Mode, stage and reset are only available while the machine is idle.</p>
+        </details>
+        <p id="conn" class="conn">offline</p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1000" height="380" fill="#ffffff"/>
+  <rect x="10" y="10" width="610" height="360" rx="12" fill="#f3f6f8" stroke="#506070" stroke-width="2"/>
+  <text x="315" y="42" font-size="20" font-weight="bold" fill="#1d3447" text-anchor="middle">Side view: three-finger claw</text>
+  <line x1="50" y1="70" x2="580" y2="70" stroke="#506070" stroke-width="8"/>
+  <rect x="245" y="56" width="130" height="30" rx="6" fill="#007a7a"/>
+  <text x="310" y="104" font-size="13" fill="#1d3447" text-anchor="middle">X / Y gantry</text>
+  <line x1="310" y1="86" x2="310" y2="140" stroke="#506070" stroke-width="5"/>
+  <line x1="450" y1="95" x2="450" y2="150" stroke="#007a7a" stroke-width="3" marker-end="url(#a)"/>
+  <text x="462" y="128" font-size="14" fill="#1d3447">Z lift (winch)</text>
+  <rect x="265" y="140" width="90" height="34" rx="6" fill="#a8b8c2"/>
+  <circle cx="278" cy="172" r="6" fill="#007a7a"/><circle cx="310" cy="176" r="6" fill="#007a7a"/><circle cx="342" cy="172" r="6" fill="#007a7a"/>
+  <polyline points="278,172 240,225 255,262 272,252" fill="none" stroke="#506070" stroke-width="9" stroke-linejoin="round"/>
+  <polyline points="342,172 380,225 365,262 348,252" fill="none" stroke="#506070" stroke-width="9" stroke-linejoin="round"/>
+  <polyline points="310,176 318,230 305,258" fill="none" stroke="#a8b8c2" stroke-width="8" stroke-linejoin="round"/>
+  <text x="120" y="205" font-size="15" font-weight="bold" fill="#1d3447">Finite torque</text>
+  <text x="120" y="224" font-size="13" fill="#1d3447">each finger independent</text>
+  <rect x="225" y="270" width="170" height="40" fill="#d6a050" stroke="#a87830"/>
+  <circle cx="310" cy="290" r="5" fill="#b55040"/>
+  <text x="420" y="296" font-size="14" fill="#1d3447">prize + centre of mass</text>
+  <ellipse cx="215" cy="318" rx="22" ry="12" fill="#506070"/><ellipse cx="405" cy="318" rx="22" ry="12" fill="#506070"/>
+  <text x="440" y="324" font-size="13" fill="#1d3447">bars (section)</text>
+  <line x1="310" y1="318" x2="310" y2="352" stroke="#007a7a" stroke-width="3" marker-end="url(#a)"/>
+  <text x="310" y="366" font-size="13" fill="#1d3447" text-anchor="middle">drop / acquisition zone</text>
+  <rect x="640" y="10" width="350" height="360" rx="12" fill="#eaf1f3" stroke="#007a7a" stroke-width="2"/>
+  <text x="815" y="42" font-size="20" font-weight="bold" fill="#1d3447" text-anchor="middle">Top view: 120° spacing</text>
+  <g transform="translate(815,195)">
+    <line x1="0" y1="0" x2="95" y2="0" stroke="#506070" stroke-width="12"/>
+    <line x1="0" y1="0" x2="-47.5" y2="-82.3" stroke="#506070" stroke-width="12"/>
+    <line x1="0" y1="0" x2="-47.5" y2="82.3" stroke="#506070" stroke-width="12"/>
+    <circle r="30" fill="#a8b8c2" stroke="#506070" stroke-width="2"/>
+    <text x="112" y="6" font-size="16" font-weight="bold" fill="#1d3447">1 (0°)</text>
+    <text x="-95" y="-92" font-size="16" font-weight="bold" fill="#1d3447">2 (120°)</text>
+    <text x="-95" y="106" font-size="16" font-weight="bold" fill="#1d3447">3 (240°)</text>
+    <text x="120" y="-40" font-size="12" fill="#1d3447" text-anchor="middle">+X</text>
+    <text x="40" y="-110" font-size="12" fill="#1d3447">+Y (into cabinet)</text>
+  </g>
+  <text x="815" y="335" font-size="14" font-weight="bold" fill="#1d3447" text-anchor="middle">3 hinge joints, one shared open/close command</text>
+  <text x="815" y="355" font-size="13" fill="#1d3447" text-anchor="middle">contact makes each finger stop at its own angle</text>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#007a7a"/></marker></defs>
+</svg>

@@ -1,0 +1,35 @@
+# Bridge stage (MVP): a box resting across two parallel bars.
+# All values are provisional tuning values, not measurements of a real machine.
+name: bridge
+version: 1
+stage: bridge
+description: >
+  Push and rotate the box resting on two bars until it drops through or off
+  the bars into the prize pit. Nothing falls by chance: only contact physics.
+bars:
+  diameter: 0.025
+  gap: 0.13          # clear gap between the bars (range 0.05-0.25)
+  height: 0.32
+  length: 0.64
+prizes:
+  - id: prize_001
+    shape: box
+    size: [0.22, 0.16, 0.12]   # rotated 90 deg below: the 0.22 side spans the bars
+    mass: 0.30                  # range 0.05-1.0
+    com_offset: [0.0, 0.0, 0.0]
+    pos: [0.0, 0.0, 0.3925]     # resting on the bar tops (0.3325 + 0.06)
+    euler_deg: [0, 0, 90]      # long side across the bars (3.25 cm overhang each side)
+friction:
+  prize_bar: 0.5
+  prize_claw: 0.5
+  prize_floor: 0.5
+  prize_wall: 0.3
+claw:
+  max_torque: 0.15
+  speed_xy: 0.15
+  speed_z: 0.15
+  home: [-0.27, -0.20]
+drop_zone:            # the whole pit under the bars is the prize exit
+  x: [-0.40, 0.40]
+  y: [-0.325, 0.325]
+  z_boundary: 0.29   # just below the bars (bar bottom = 0.3075); a leaning box still fits under it

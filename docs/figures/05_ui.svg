@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" font-family="Helvetica, Arial, sans-serif">
+  <rect x="5" y="5" width="990" height="390" rx="10" fill="#f6f9fa" stroke="#506070" stroke-width="2"/>
+  <rect x="5" y="5" width="990" height="44" rx="10" fill="#18344a"/>
+  <text x="28" y="35" font-size="20" font-weight="bold" fill="#ffffff">CRANE PHYSICS LAB</text>
+  <text x="972" y="34" font-size="15" fill="#ffffff" text-anchor="end">Game mode / Insert coin</text>
+  <rect x="25" y="65" width="590" height="305" rx="8" fill="#dde8ec" stroke="#506070"/>
+  <rect x="65" y="95" width="510" height="235" fill="none" stroke="#506070" stroke-width="3"/>
+  <line x1="75" y1="122" x2="565" y2="122" stroke="#506070" stroke-width="6"/>
+  <line x1="318" y1="122" x2="318" y2="180" stroke="#506070" stroke-width="3"/>
+  <rect x="288" y="180" width="60" height="26" rx="5" fill="#007a7a"/>
+  <polyline points="295,206 270,240 283,252" fill="none" stroke="#506070" stroke-width="7"/>
+  <polyline points="341,206 366,240 353,252" fill="none" stroke="#506070" stroke-width="7"/>
+  <polyline points="318,206 322,240 312,250" fill="none" stroke="#a8b8c2" stroke-width="6"/>
+  <rect x="260" y="263" width="112" height="40" fill="#d6a050" stroke="#a87830"/>
+  <line x1="105" y1="303" x2="485" y2="303" stroke="#506070" stroke-width="5"/>
+  <line x1="105" y1="318" x2="485" y2="318" stroke="#506070" stroke-width="5"/>
+  <rect x="495" y="290" width="75" height="38" fill="#18344a"/>
+  <rect x="445" y="135" width="118" height="118" rx="6" fill="#f6f9fa" stroke="#a8b8c2"/>
+  <text x="504" y="153" font-size="12" font-weight="bold" fill="#1d3447" text-anchor="middle">Top / 3 fingers</text>
+  <g transform="translate(504,200)"><line x1="0" y1="0" x2="30" y2="0" stroke="#506070" stroke-width="4"/><line x1="0" y1="0" x2="-15" y2="-26" stroke="#506070" stroke-width="4"/><line x1="0" y1="0" x2="-15" y2="26" stroke="#506070" stroke-width="4"/><circle r="10" fill="#a8b8c2" stroke="#506070"/></g>
+  <text x="320" y="356" font-size="15" fill="#1d3447" text-anchor="middle">Front | Side | Top | Free camera</text>
+  <text x="640" y="92" font-size="20" font-weight="bold" fill="#1d3447">Control panel</text>
+  <text x="640" y="122" font-size="15" fill="#1d3447">Coins used 03    Prizes won 01</text>
+  <rect x="640" y="138" width="335" height="56" rx="10" fill="#007a7a"/>
+  <text x="807" y="173" font-size="19" font-weight="bold" fill="#ffffff" text-anchor="middle">Insert coin (1 play)</text>
+  <text x="807" y="218" font-size="14" fill="#506070" text-anchor="middle">Controls unlock after a coin is inserted</text>
+  <rect x="640" y="238" width="160" height="46" rx="8" fill="#e3e8ea" stroke="#c2ccd0"/>
+  <text x="720" y="267" font-size="16" font-weight="bold" fill="#8a979e" text-anchor="middle">Move</text>
+  <rect x="815" y="238" width="160" height="46" rx="8" fill="#e3e8ea" stroke="#c2ccd0"/>
+  <text x="895" y="267" font-size="16" font-weight="bold" fill="#8a979e" text-anchor="middle">Drop</text>
+  <text x="807" y="310" font-size="14" fill="#506070" text-anchor="middle">Disabled before a coin is inserted</text>
+  <text x="807" y="352" font-size="14" fill="#506070" text-anchor="middle">Experiment mode / Reset</text>
+</svg>

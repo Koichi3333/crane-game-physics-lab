@@ -1,0 +1,31 @@
+# Flat grasp test stage (Phase 1, spec §3): a light rigid test prize on a flat
+# deck. Used to verify that three fingers with finite torque can grasp and
+# lift, and that a weak torque lets the prize slip.
+name: flat_grasp
+version: 1
+stage: flat
+description: Three-finger grasp-and-lift test on a flat deck with a front-left chute.
+deck:
+  height: 0.30
+  chute_x: [-0.39, -0.17]
+  chute_y: [-0.315, -0.11]
+prizes:
+  # A rigid ball, the spec's first approximation of a plush toy. The hooked
+  # finger tips close under its equator and cradle it. (A flat-bottomed object
+  # can only be gripped near its base, below its centre of mass, and tips out
+  # of the fingers: see docs/decisions.md.)
+  - id: prize_001
+    shape: sphere
+    size: [0.09, 0.09, 0.09]
+    mass: 0.10
+    pos: [0.05, 0.05, 0.3455]
+friction:
+  prize_claw: 0.6
+  prize_floor: 0.5
+claw:
+  max_torque: 0.15
+  home: [-0.27, -0.21]
+drop_zone:
+  x: [-0.39, -0.17]
+  y: [-0.315, -0.11]
+  z_boundary: 0.25

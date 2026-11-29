@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local snapshots and experiment output
+snapshot*.png
+/out/
+
+# Original Japanese hand-off bundles (sources for docs/; not tracked)
+/Crane_Physics_Lab_*.zip
+/*.docx
+
+# Blender autosaves / large binaries (use Git LFS when .blend files arrive)
+*.blend1
+
+# MuJoCo writes this when it reports a warning (e.g. the NaN-recovery test)
+MUJOCO_LOG.TXT
+
+# Asset pipeline intermediates (regenerate with scripts/build_assets.sh)
+/build/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
