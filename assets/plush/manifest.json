@@ -2,7 +2,7 @@
  "format_version": 1,
  "scene": {
   "name": "plush",
-  "version": 1,
+  "version": 2,
   "layout_version": 1
  },
  "units": "m",
@@ -85,15 +85,15 @@
     0.0
    ],
    "initial_pos": [
-    0.02,
-    0.129999995,
-    0.344500005
+    0.200499997,
+    0.012,
+    0.244000003
    ],
    "initial_quat_wxyz": [
-    0.99619472,
-    0.0,
-    0.0,
-    0.087155752
+    0.019048413,
+    0.008052761,
+    0.003382546,
+    -0.999780476
    ],
    "visual_nodes": [
     "VIS_Prize_bear_001_Arm_L",
@@ -140,15 +140,15 @@
     0.0
    ],
    "initial_pos": [
-    0.209999993,
-    -0.059999999,
-    0.344500005
+    0.330599993,
+    0.052999999,
+    0.243799999
    ],
    "initial_quat_wxyz": [
-    0.976296067,
-    0.0,
-    0.0,
-    -0.216439635
+    0.654156268,
+    -0.729719639,
+    0.003051644,
+    -0.198946178
    ],
    "visual_nodes": [
     "VIS_Prize_bear_002_Arm_L",
@@ -187,6 +187,171 @@
    "kind": "bear"
   },
   {
+   "id": "bear_003",
+   "node": "BODY_bear_003",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.3125,
+    0.168599993,
+    0.400400013
+   ],
+   "initial_quat_wxyz": [
+    0.124801502,
+    -0.486201078,
+    0.86407131,
+    0.037601124
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bear_003_Arm_L",
+    "VIS_Prize_bear_003_Arm_R",
+    "VIS_Prize_bear_003_Belly",
+    "VIS_Prize_bear_003_Body",
+    "VIS_Prize_bear_003_Bow_1",
+    "VIS_Prize_bear_003_Bow_2",
+    "VIS_Prize_bear_003_Bow_Knot",
+    "VIS_Prize_bear_003_Ear_Inner_L",
+    "VIS_Prize_bear_003_Ear_Inner_R",
+    "VIS_Prize_bear_003_Ear_L",
+    "VIS_Prize_bear_003_Ear_R",
+    "VIS_Prize_bear_003_Eye_1",
+    "VIS_Prize_bear_003_Eye_2",
+    "VIS_Prize_bear_003_Head",
+    "VIS_Prize_bear_003_Leg_L",
+    "VIS_Prize_bear_003_Leg_R",
+    "VIS_Prize_bear_003_Muzzle",
+    "VIS_Prize_bear_003_Nose",
+    "VIS_Prize_bear_003_Pad_L",
+    "VIS_Prize_bear_003_Pad_R",
+    "VIS_Prize_bear_003_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bear_003_col_arm_l",
+    "COL_bear_003_col_arm_r",
+    "COL_bear_003_col_body",
+    "COL_bear_003_col_ear_l",
+    "COL_bear_003_col_ear_r",
+    "COL_bear_003_col_head",
+    "COL_bear_003_col_leg_l",
+    "COL_bear_003_col_leg_r",
+    "COL_bear_003_col_tail"
+   ],
+   "kind": "bear"
+  },
+  {
+   "id": "bear_004",
+   "node": "BODY_bear_004",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.058200002,
+    0.089100003,
+    0.288599998
+   ],
+   "initial_quat_wxyz": [
+    0.325728923,
+    -0.35822311,
+    -0.773890555,
+    0.408252776
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bear_004_Arm_L",
+    "VIS_Prize_bear_004_Arm_R",
+    "VIS_Prize_bear_004_Belly",
+    "VIS_Prize_bear_004_Body",
+    "VIS_Prize_bear_004_Bow_1",
+    "VIS_Prize_bear_004_Bow_2",
+    "VIS_Prize_bear_004_Bow_Knot",
+    "VIS_Prize_bear_004_Ear_Inner_L",
+    "VIS_Prize_bear_004_Ear_Inner_R",
+    "VIS_Prize_bear_004_Ear_L",
+    "VIS_Prize_bear_004_Ear_R",
+    "VIS_Prize_bear_004_Eye_1",
+    "VIS_Prize_bear_004_Eye_2",
+    "VIS_Prize_bear_004_Head",
+    "VIS_Prize_bear_004_Leg_L",
+    "VIS_Prize_bear_004_Leg_R",
+    "VIS_Prize_bear_004_Muzzle",
+    "VIS_Prize_bear_004_Nose",
+    "VIS_Prize_bear_004_Pad_L",
+    "VIS_Prize_bear_004_Pad_R",
+    "VIS_Prize_bear_004_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bear_004_col_arm_l",
+    "COL_bear_004_col_arm_r",
+    "COL_bear_004_col_body",
+    "COL_bear_004_col_ear_l",
+    "COL_bear_004_col_ear_r",
+    "COL_bear_004_col_head",
+    "COL_bear_004_col_leg_l",
+    "COL_bear_004_col_leg_r",
+    "COL_bear_004_col_tail"
+   ],
+   "kind": "bear"
+  },
+  {
+   "id": "bear_005",
+   "node": "BODY_bear_005",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.050000001,
+    -0.100000001,
+    0.243900001
+   ],
+   "initial_quat_wxyz": [
+    0.991444886,
+    -8.652e-05,
+    -1.1391e-05,
+    0.130526185
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bear_005_Arm_L",
+    "VIS_Prize_bear_005_Arm_R",
+    "VIS_Prize_bear_005_Belly",
+    "VIS_Prize_bear_005_Body",
+    "VIS_Prize_bear_005_Bow_1",
+    "VIS_Prize_bear_005_Bow_2",
+    "VIS_Prize_bear_005_Bow_Knot",
+    "VIS_Prize_bear_005_Ear_Inner_L",
+    "VIS_Prize_bear_005_Ear_Inner_R",
+    "VIS_Prize_bear_005_Ear_L",
+    "VIS_Prize_bear_005_Ear_R",
+    "VIS_Prize_bear_005_Eye_1",
+    "VIS_Prize_bear_005_Eye_2",
+    "VIS_Prize_bear_005_Head",
+    "VIS_Prize_bear_005_Leg_L",
+    "VIS_Prize_bear_005_Leg_R",
+    "VIS_Prize_bear_005_Muzzle",
+    "VIS_Prize_bear_005_Nose",
+    "VIS_Prize_bear_005_Pad_L",
+    "VIS_Prize_bear_005_Pad_R",
+    "VIS_Prize_bear_005_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bear_005_col_arm_l",
+    "COL_bear_005_col_arm_r",
+    "COL_bear_005_col_body",
+    "COL_bear_005_col_ear_l",
+    "COL_bear_005_col_ear_r",
+    "COL_bear_005_col_head",
+    "COL_bear_005_col_leg_l",
+    "COL_bear_005_col_leg_r",
+    "COL_bear_005_col_tail"
+   ],
+   "kind": "bear"
+  },
+  {
    "id": "bunny_001",
    "node": "BODY_bunny_001",
    "origin_offset": [
@@ -195,15 +360,15 @@
     0.0
    ],
    "initial_pos": [
-    0.079999998,
-    -0.07,
-    0.342500001
+    0.210800007,
+    0.106600001,
+    0.316100001
    ],
    "initial_quat_wxyz": [
-    0.991444886,
-    0.0,
-    0.0,
-    0.1305262
+    0.410026073,
+    -0.064935274,
+    -0.883744776,
+    0.216002837
    ],
    "visual_nodes": [
     "VIS_Prize_bunny_001_Belly",
@@ -242,15 +407,15 @@
     0.0
    ],
    "initial_pos": [
-    0.200000003,
-    0.150000006,
-    0.342500001
+    0.276499987,
+    0.130400002,
+    0.346399993
    ],
    "initial_quat_wxyz": [
-    0.99619472,
-    0.0,
-    0.0,
-    -0.087155752
+    0.420135498,
+    0.753717124,
+    -0.053074121,
+    0.502573133
    ],
    "visual_nodes": [
     "VIS_Prize_bunny_002_Belly",
@@ -277,6 +442,100 @@
     "COL_bunny_002_col_foot_r",
     "COL_bunny_002_col_head",
     "COL_bunny_002_col_tail"
+   ],
+   "kind": "bunny"
+  },
+  {
+   "id": "bunny_003",
+   "node": "BODY_bunny_003",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.328700006,
+    0.276499987,
+    0.328099996
+   ],
+   "initial_quat_wxyz": [
+    0.012325702,
+    -0.295180738,
+    0.877355516,
+    -0.378105491
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bunny_003_Belly",
+    "VIS_Prize_bunny_003_Body",
+    "VIS_Prize_bunny_003_Cheek_1",
+    "VIS_Prize_bunny_003_Cheek_2",
+    "VIS_Prize_bunny_003_Ear_Inner_L",
+    "VIS_Prize_bunny_003_Ear_Inner_R",
+    "VIS_Prize_bunny_003_Ear_L",
+    "VIS_Prize_bunny_003_Ear_R",
+    "VIS_Prize_bunny_003_Eye_1",
+    "VIS_Prize_bunny_003_Eye_2",
+    "VIS_Prize_bunny_003_Foot_L",
+    "VIS_Prize_bunny_003_Foot_R",
+    "VIS_Prize_bunny_003_Head",
+    "VIS_Prize_bunny_003_Nose",
+    "VIS_Prize_bunny_003_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bunny_003_col_body",
+    "COL_bunny_003_col_ear_l",
+    "COL_bunny_003_col_ear_r",
+    "COL_bunny_003_col_foot_l",
+    "COL_bunny_003_col_foot_r",
+    "COL_bunny_003_col_head",
+    "COL_bunny_003_col_tail"
+   ],
+   "kind": "bunny"
+  },
+  {
+   "id": "bunny_004",
+   "node": "BODY_bunny_004",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.188299999,
+    0.026900001,
+    0.379599988
+   ],
+   "initial_quat_wxyz": [
+    0.49593091,
+    -0.386123866,
+    -0.757632852,
+    -0.175935626
+   ],
+   "visual_nodes": [
+    "VIS_Prize_bunny_004_Belly",
+    "VIS_Prize_bunny_004_Body",
+    "VIS_Prize_bunny_004_Cheek_1",
+    "VIS_Prize_bunny_004_Cheek_2",
+    "VIS_Prize_bunny_004_Ear_Inner_L",
+    "VIS_Prize_bunny_004_Ear_Inner_R",
+    "VIS_Prize_bunny_004_Ear_L",
+    "VIS_Prize_bunny_004_Ear_R",
+    "VIS_Prize_bunny_004_Eye_1",
+    "VIS_Prize_bunny_004_Eye_2",
+    "VIS_Prize_bunny_004_Foot_L",
+    "VIS_Prize_bunny_004_Foot_R",
+    "VIS_Prize_bunny_004_Head",
+    "VIS_Prize_bunny_004_Nose",
+    "VIS_Prize_bunny_004_Tail"
+   ],
+   "collision_nodes": [
+    "COL_bunny_004_col_body",
+    "COL_bunny_004_col_ear_l",
+    "COL_bunny_004_col_ear_r",
+    "COL_bunny_004_col_foot_l",
+    "COL_bunny_004_col_foot_r",
+    "COL_bunny_004_col_head",
+    "COL_bunny_004_col_tail"
    ],
    "kind": "bunny"
   },
@@ -450,6 +709,210 @@
     "COL_finger_3_link",
     "COL_finger_3_tip"
    ]
+  },
+  {
+   "id": "panda_001",
+   "node": "BODY_panda_001",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.214200005,
+    0.185000002,
+    0.273200005
+   ],
+   "initial_quat_wxyz": [
+    0.314794987,
+    -0.35153529,
+    0.733294845,
+    0.489495337
+   ],
+   "visual_nodes": [
+    "VIS_Prize_panda_001_Arm_L",
+    "VIS_Prize_panda_001_Arm_R",
+    "VIS_Prize_panda_001_Body",
+    "VIS_Prize_panda_001_Ear_L",
+    "VIS_Prize_panda_001_Ear_R",
+    "VIS_Prize_panda_001_Eye_1",
+    "VIS_Prize_panda_001_Eye_2",
+    "VIS_Prize_panda_001_Eye_Patch_1",
+    "VIS_Prize_panda_001_Eye_Patch_2",
+    "VIS_Prize_panda_001_Head",
+    "VIS_Prize_panda_001_Leg_L",
+    "VIS_Prize_panda_001_Leg_R",
+    "VIS_Prize_panda_001_Muzzle",
+    "VIS_Prize_panda_001_Nose",
+    "VIS_Prize_panda_001_Pad_L",
+    "VIS_Prize_panda_001_Pad_R",
+    "VIS_Prize_panda_001_Tail"
+   ],
+   "collision_nodes": [
+    "COL_panda_001_col_arm_l",
+    "COL_panda_001_col_arm_r",
+    "COL_panda_001_col_body",
+    "COL_panda_001_col_ear_l",
+    "COL_panda_001_col_ear_r",
+    "COL_panda_001_col_head",
+    "COL_panda_001_col_leg_l",
+    "COL_panda_001_col_leg_r",
+    "COL_panda_001_col_tail"
+   ],
+   "kind": "panda"
+  },
+  {
+   "id": "panda_002",
+   "node": "BODY_panda_002",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.251700014,
+    0.247799993,
+    0.345400006
+   ],
+   "initial_quat_wxyz": [
+    0.102411807,
+    -0.281832099,
+    -0.573619068,
+    0.762262225
+   ],
+   "visual_nodes": [
+    "VIS_Prize_panda_002_Arm_L",
+    "VIS_Prize_panda_002_Arm_R",
+    "VIS_Prize_panda_002_Body",
+    "VIS_Prize_panda_002_Ear_L",
+    "VIS_Prize_panda_002_Ear_R",
+    "VIS_Prize_panda_002_Eye_1",
+    "VIS_Prize_panda_002_Eye_2",
+    "VIS_Prize_panda_002_Eye_Patch_1",
+    "VIS_Prize_panda_002_Eye_Patch_2",
+    "VIS_Prize_panda_002_Head",
+    "VIS_Prize_panda_002_Leg_L",
+    "VIS_Prize_panda_002_Leg_R",
+    "VIS_Prize_panda_002_Muzzle",
+    "VIS_Prize_panda_002_Nose",
+    "VIS_Prize_panda_002_Pad_L",
+    "VIS_Prize_panda_002_Pad_R",
+    "VIS_Prize_panda_002_Tail"
+   ],
+   "collision_nodes": [
+    "COL_panda_002_col_arm_l",
+    "COL_panda_002_col_arm_r",
+    "COL_panda_002_col_body",
+    "COL_panda_002_col_ear_l",
+    "COL_panda_002_col_ear_r",
+    "COL_panda_002_col_head",
+    "COL_panda_002_col_leg_l",
+    "COL_panda_002_col_leg_r",
+    "COL_panda_002_col_tail"
+   ],
+   "kind": "panda"
+  },
+  {
+   "id": "panda_003",
+   "node": "BODY_panda_003",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    0.277200013,
+    -0.172700003,
+    0.270599991
+   ],
+   "initial_quat_wxyz": [
+    0.117648721,
+    -0.174409255,
+    -0.793481052,
+    -0.571076214
+   ],
+   "visual_nodes": [
+    "VIS_Prize_panda_003_Arm_L",
+    "VIS_Prize_panda_003_Arm_R",
+    "VIS_Prize_panda_003_Body",
+    "VIS_Prize_panda_003_Ear_L",
+    "VIS_Prize_panda_003_Ear_R",
+    "VIS_Prize_panda_003_Eye_1",
+    "VIS_Prize_panda_003_Eye_2",
+    "VIS_Prize_panda_003_Eye_Patch_1",
+    "VIS_Prize_panda_003_Eye_Patch_2",
+    "VIS_Prize_panda_003_Head",
+    "VIS_Prize_panda_003_Leg_L",
+    "VIS_Prize_panda_003_Leg_R",
+    "VIS_Prize_panda_003_Muzzle",
+    "VIS_Prize_panda_003_Nose",
+    "VIS_Prize_panda_003_Pad_L",
+    "VIS_Prize_panda_003_Pad_R",
+    "VIS_Prize_panda_003_Tail"
+   ],
+   "collision_nodes": [
+    "COL_panda_003_col_arm_l",
+    "COL_panda_003_col_arm_r",
+    "COL_panda_003_col_body",
+    "COL_panda_003_col_ear_l",
+    "COL_panda_003_col_ear_r",
+    "COL_panda_003_col_head",
+    "COL_panda_003_col_leg_l",
+    "COL_panda_003_col_leg_r",
+    "COL_panda_003_col_tail"
+   ],
+   "kind": "panda"
+  },
+  {
+   "id": "panda_004",
+   "node": "BODY_panda_004",
+   "origin_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "initial_pos": [
+    -0.083800003,
+    0.163100004,
+    0.270399988
+   ],
+   "initial_quat_wxyz": [
+    0.435609967,
+    0.752354801,
+    0.303651541,
+    0.389874399
+   ],
+   "visual_nodes": [
+    "VIS_Prize_panda_004_Arm_L",
+    "VIS_Prize_panda_004_Arm_R",
+    "VIS_Prize_panda_004_Body",
+    "VIS_Prize_panda_004_Ear_L",
+    "VIS_Prize_panda_004_Ear_R",
+    "VIS_Prize_panda_004_Eye_1",
+    "VIS_Prize_panda_004_Eye_2",
+    "VIS_Prize_panda_004_Eye_Patch_1",
+    "VIS_Prize_panda_004_Eye_Patch_2",
+    "VIS_Prize_panda_004_Head",
+    "VIS_Prize_panda_004_Leg_L",
+    "VIS_Prize_panda_004_Leg_R",
+    "VIS_Prize_panda_004_Muzzle",
+    "VIS_Prize_panda_004_Nose",
+    "VIS_Prize_panda_004_Pad_L",
+    "VIS_Prize_panda_004_Pad_R",
+    "VIS_Prize_panda_004_Tail"
+   ],
+   "collision_nodes": [
+    "COL_panda_004_col_arm_l",
+    "COL_panda_004_col_arm_r",
+    "COL_panda_004_col_body",
+    "COL_panda_004_col_ear_l",
+    "COL_panda_004_col_ear_r",
+    "COL_panda_004_col_head",
+    "COL_panda_004_col_leg_l",
+    "COL_panda_004_col_leg_r",
+    "COL_panda_004_col_tail"
+   ],
+   "kind": "panda"
   }
  ],
  "collision_geoms": [
@@ -652,6 +1115,303 @@
    "body": "bear_002"
   },
   {
+   "node": "COL_bear_003_col_arm_l",
+   "geom": "bear_003_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_arm_r",
+   "geom": "bear_003_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_body",
+   "geom": "bear_003_col_body",
+   "type": "sphere",
+   "size": [
+    0.044,
+    0.0,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_ear_l",
+   "geom": "bear_003_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_ear_r",
+   "geom": "bear_003_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_head",
+   "geom": "bear_003_col_head",
+   "type": "sphere",
+   "size": [
+    0.036,
+    0.0,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_leg_l",
+   "geom": "bear_003_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_leg_r",
+   "geom": "bear_003_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_003_col_tail",
+   "geom": "bear_003_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "bear_003"
+  },
+  {
+   "node": "COL_bear_004_col_arm_l",
+   "geom": "bear_004_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_arm_r",
+   "geom": "bear_004_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_body",
+   "geom": "bear_004_col_body",
+   "type": "sphere",
+   "size": [
+    0.044,
+    0.0,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_ear_l",
+   "geom": "bear_004_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_ear_r",
+   "geom": "bear_004_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_head",
+   "geom": "bear_004_col_head",
+   "type": "sphere",
+   "size": [
+    0.036,
+    0.0,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_leg_l",
+   "geom": "bear_004_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_leg_r",
+   "geom": "bear_004_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_004_col_tail",
+   "geom": "bear_004_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "bear_004"
+  },
+  {
+   "node": "COL_bear_005_col_arm_l",
+   "geom": "bear_005_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_arm_r",
+   "geom": "bear_005_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.013,
+    0.018466185,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_body",
+   "geom": "bear_005_col_body",
+   "type": "sphere",
+   "size": [
+    0.044,
+    0.0,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_ear_l",
+   "geom": "bear_005_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_ear_r",
+   "geom": "bear_005_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.013,
+    0.0,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_head",
+   "geom": "bear_005_col_head",
+   "type": "sphere",
+   "size": [
+    0.036,
+    0.0,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_leg_l",
+   "geom": "bear_005_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_leg_r",
+   "geom": "bear_005_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.016124515,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
+   "node": "COL_bear_005_col_tail",
+   "geom": "bear_005_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "bear_005"
+  },
+  {
    "node": "COL_bunny_001_col_body",
    "geom": "bunny_001_col_body",
    "type": "capsule",
@@ -806,13 +1566,167 @@
    "body": "bunny_002"
   },
   {
+   "node": "COL_bunny_003_col_body",
+   "geom": "bunny_003_col_body",
+   "type": "capsule",
+   "size": [
+    0.03,
+    0.017,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_003_col_ear_l",
+   "geom": "bunny_003_col_ear_l",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_003_col_ear_r",
+   "geom": "bunny_003_col_ear_r",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_003_col_foot_l",
+   "geom": "bunny_003_col_foot_l",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_003_col_foot_r",
+   "geom": "bunny_003_col_foot_r",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_003_col_head",
+   "geom": "bunny_003_col_head",
+   "type": "sphere",
+   "size": [
+    0.038,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_003_col_tail",
+   "geom": "bunny_003_col_tail",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_003"
+  },
+  {
+   "node": "COL_bunny_004_col_body",
+   "geom": "bunny_004_col_body",
+   "type": "capsule",
+   "size": [
+    0.03,
+    0.017,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
+   "node": "COL_bunny_004_col_ear_l",
+   "geom": "bunny_004_col_ear_l",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
+   "node": "COL_bunny_004_col_ear_r",
+   "geom": "bunny_004_col_ear_r",
+   "type": "capsule",
+   "size": [
+    0.01,
+    0.017972201,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
+   "node": "COL_bunny_004_col_foot_l",
+   "geom": "bunny_004_col_foot_l",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
+   "node": "COL_bunny_004_col_foot_r",
+   "geom": "bunny_004_col_foot_r",
+   "type": "sphere",
+   "size": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
+   "node": "COL_bunny_004_col_head",
+   "geom": "bunny_004_col_head",
+   "type": "sphere",
+   "size": [
+    0.038,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
+   "node": "COL_bunny_004_col_tail",
+   "geom": "bunny_004_col_tail",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "bunny_004"
+  },
+  {
    "node": "COL_chute_wall_x",
    "geom": "chute_wall_x",
    "type": "box",
    "size": [
     0.005,
     0.1025,
-    0.14
+    0.09
    ],
    "body": "world"
   },
@@ -823,7 +1737,7 @@
    "size": [
     0.005,
     0.1025,
-    0.14
+    0.09
    ],
    "body": "world"
   },
@@ -834,7 +1748,7 @@
    "size": [
     0.12,
     0.005,
-    0.14
+    0.09
    ],
    "body": "world"
   },
@@ -845,7 +1759,7 @@
    "size": [
     0.12,
     0.005,
-    0.14
+    0.09
    ],
    "body": "world"
   },
@@ -980,6 +1894,402 @@
     0.01
    ],
    "body": "world"
+  },
+  {
+   "node": "COL_panda_001_col_arm_l",
+   "geom": "panda_001_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_arm_r",
+   "geom": "panda_001_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_body",
+   "geom": "panda_001_col_body",
+   "type": "sphere",
+   "size": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_ear_l",
+   "geom": "panda_001_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_ear_r",
+   "geom": "panda_001_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_head",
+   "geom": "panda_001_col_head",
+   "type": "sphere",
+   "size": [
+    0.042,
+    0.0,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_leg_l",
+   "geom": "panda_001_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_leg_r",
+   "geom": "panda_001_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_001_col_tail",
+   "geom": "panda_001_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "panda_001"
+  },
+  {
+   "node": "COL_panda_002_col_arm_l",
+   "geom": "panda_002_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_arm_r",
+   "geom": "panda_002_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_body",
+   "geom": "panda_002_col_body",
+   "type": "sphere",
+   "size": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_ear_l",
+   "geom": "panda_002_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_ear_r",
+   "geom": "panda_002_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_head",
+   "geom": "panda_002_col_head",
+   "type": "sphere",
+   "size": [
+    0.042,
+    0.0,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_leg_l",
+   "geom": "panda_002_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_leg_r",
+   "geom": "panda_002_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_002_col_tail",
+   "geom": "panda_002_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "panda_002"
+  },
+  {
+   "node": "COL_panda_003_col_arm_l",
+   "geom": "panda_003_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_arm_r",
+   "geom": "panda_003_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_body",
+   "geom": "panda_003_col_body",
+   "type": "sphere",
+   "size": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_ear_l",
+   "geom": "panda_003_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_ear_r",
+   "geom": "panda_003_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_head",
+   "geom": "panda_003_col_head",
+   "type": "sphere",
+   "size": [
+    0.042,
+    0.0,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_leg_l",
+   "geom": "panda_003_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_leg_r",
+   "geom": "panda_003_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_003_col_tail",
+   "geom": "panda_003_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "panda_003"
+  },
+  {
+   "node": "COL_panda_004_col_arm_l",
+   "geom": "panda_004_col_arm_l",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_arm_r",
+   "geom": "panda_004_col_arm_r",
+   "type": "capsule",
+   "size": [
+    0.016,
+    0.01933908,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_body",
+   "geom": "panda_004_col_body",
+   "type": "sphere",
+   "size": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_ear_l",
+   "geom": "panda_004_col_ear_l",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_ear_r",
+   "geom": "panda_004_col_ear_r",
+   "type": "sphere",
+   "size": [
+    0.014,
+    0.0,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_head",
+   "geom": "panda_004_col_head",
+   "type": "sphere",
+   "size": [
+    0.042,
+    0.0,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_leg_l",
+   "geom": "panda_004_col_leg_l",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_leg_r",
+   "geom": "panda_004_col_leg_r",
+   "type": "capsule",
+   "size": [
+    0.019,
+    0.017117243,
+    0.0
+   ],
+   "body": "panda_004"
+  },
+  {
+   "node": "COL_panda_004_col_tail",
+   "geom": "panda_004_col_tail",
+   "type": "sphere",
+   "size": [
+    0.012,
+    0.0,
+    0.0
+   ],
+   "body": "panda_004"
   },
   {
    "node": "COL_wall_back",
@@ -1414,6 +2724,220 @@
      ]
     }
    ]
+  },
+  {
+   "kind": "panda",
+   "node": "TPL_panda",
+   "visual_nodes": [
+    "VIS_TPL_panda_Arm_L",
+    "VIS_TPL_panda_Arm_R",
+    "VIS_TPL_panda_Body",
+    "VIS_TPL_panda_Ear_L",
+    "VIS_TPL_panda_Ear_R",
+    "VIS_TPL_panda_Eye_1",
+    "VIS_TPL_panda_Eye_2",
+    "VIS_TPL_panda_Eye_Patch_1",
+    "VIS_TPL_panda_Eye_Patch_2",
+    "VIS_TPL_panda_Head",
+    "VIS_TPL_panda_Leg_L",
+    "VIS_TPL_panda_Leg_R",
+    "VIS_TPL_panda_Muzzle",
+    "VIS_TPL_panda_Nose",
+    "VIS_TPL_panda_Pad_L",
+    "VIS_TPL_panda_Pad_R",
+    "VIS_TPL_panda_Tail"
+   ],
+   "collision": [
+    {
+     "node": "COL_TPL_panda_col_arm_l",
+     "geom": "TPL_panda_col_arm_l",
+     "type": "capsule",
+     "size": [
+      0.016,
+      0.01933908,
+      0.0
+     ],
+     "pos": [
+      -0.046999998,
+      -0.024,
+      0.007000029
+     ],
+     "quat_wxyz": [
+      0.942239821,
+      -0.274392813,
+      0.192074955,
+      -4e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_arm_r",
+     "geom": "TPL_panda_col_arm_r",
+     "type": "capsule",
+     "size": [
+      0.016,
+      0.01933908,
+      0.0
+     ],
+     "pos": [
+      0.046999998,
+      -0.024,
+      0.007000029
+     ],
+     "quat_wxyz": [
+      0.942239821,
+      -0.274392813,
+      -0.192074955,
+      4e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_body",
+     "geom": "TPL_panda_col_body",
+     "type": "sphere",
+     "size": [
+      0.05,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_ear_l",
+     "geom": "TPL_panda_col_ear_l",
+     "type": "sphere",
+     "size": [
+      0.014,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      -0.030999999,
+      0.0,
+      0.106999993
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_ear_r",
+     "geom": "TPL_panda_col_ear_r",
+     "type": "sphere",
+     "size": [
+      0.014,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.030999999,
+      0.0,
+      0.106999993
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_head",
+     "geom": "TPL_panda_col_head",
+     "type": "sphere",
+     "size": [
+      0.042,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      -0.006,
+      0.074000001
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_leg_l",
+     "geom": "TPL_panda_col_leg_l",
+     "type": "capsule",
+     "size": [
+      0.019,
+      0.017117243,
+      0.0
+     ],
+     "pos": [
+      -0.028000001,
+      -0.041000001,
+      -0.031000018
+     ],
+     "quat_wxyz": [
+      0.707106888,
+      -0.702263534,
+      0.082619242,
+      -5e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_leg_r",
+     "geom": "TPL_panda_col_leg_r",
+     "type": "capsule",
+     "size": [
+      0.019,
+      0.017117243,
+      0.0
+     ],
+     "pos": [
+      0.028000001,
+      -0.041000001,
+      -0.031000018
+     ],
+     "quat_wxyz": [
+      0.707106888,
+      -0.702263534,
+      -0.082619242,
+      5e-09
+     ]
+    },
+    {
+     "node": "COL_TPL_panda_col_tail",
+     "geom": "TPL_panda_col_tail",
+     "type": "sphere",
+     "size": [
+      0.012,
+      0.0,
+      0.0
+     ],
+     "pos": [
+      0.0,
+      0.041999999,
+      -0.037999988
+     ],
+     "quat_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
   }
  ],
  "stretch": [
@@ -1433,12 +2957,12 @@
    "center": [
     -0.280000001,
     -0.212500006,
-    0.125
+    0.075000003
    ],
    "half_size": [
     0.109999999,
     0.102499999,
-    0.125
+    0.075000003
    ]
   }
  ],

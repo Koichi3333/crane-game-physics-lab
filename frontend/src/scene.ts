@@ -212,12 +212,31 @@ export class StageView {
 
   /** MuJoCo (x, y) where a click hits the horizontal plane at height ``zMj``. */
   pickPlane(clientX: number, clientY: number, zMj: number): [number, number] | undefined {
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    this.raycaster.setFromCamera(ndc, this.camera);
+    this.aim(clientX, clientY);
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -zMj); // glTF Y is MuJoCo Z
     const hit = this.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
     return hit ? [hit.x, -hit.z] : undefined;
+  }
+
+  /**
+   * MuJoCo (x, y) of the first opaque, visible surface under a click (a plush on
+   * a heap, the deck), so a plush dropped there lands on what was clicked.
+   * Glass and other see-through parts are skipped. Falls back to the plane at ``zMj``.
+   */
+  pickSurface(clientX: number, clientY: number, zMj: number): [number, number] | undefined {
+    if (this.visual) {
+      this.aim(clientX, clientY);
+      for (const hit of this.raycaster.intersectObject(this.visual, true)) {
+        if (isShown(hit.object) && isOpaque(hit.object)) return [hit.point.x, -hit.point.z];
+      }
+    }
+    return this.pickPlane(clientX, clientY, zMj);
+  }
+
+  private aim(clientX: number, clientY: number): void {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
   }
 
   applyPoses(poses: Map<string, Pose>): void {
@@ -317,4 +336,16 @@ export class StageView {
     if (this.view === "free") this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
+}
+
+/** The raycaster ignores visibility: an object counts only if it and all its parents are visible. */
+function isShown(obj: THREE.Object3D | null): boolean {
+  for (let o = obj; o; o = o.parent) if (!o.visible) return false;
+  return true;
+}
+
+function isOpaque(obj: THREE.Object3D): boolean {
+  const m = (obj as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+  if (!m) return false;
+  return (Array.isArray(m) ? m : [m]).every((x) => !x.transparent || x.opacity >= 0.6);
 }

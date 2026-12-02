@@ -283,6 +283,9 @@ Re-run any experiment with the commands given.
   plush, plush lying on their side and plush in piles are not measured.
 - Not modelled yet: soft or jointed plush (squashing, floppy limbs). Rigid
   parts are the spec's first approximation.
+- Superseded by D20 (2026-12-02): plush masses, the bunny's fabric, the
+  stage's deck height, cone and friction, and the starting layout changed.
+  The table above is the D18 measurement.
 
 ## D19 — Dropping plush into the machine (stocking)
 
@@ -314,3 +317,94 @@ Re-run any experiment with the commands given.
   client clones it for a plush that is not in the exported scene. The state
   lists every plush and its kind in `prize_kinds`. P08 checks the templates'
   collision shapes against MuJoCo.
+
+## D20 — Heavier plush, a panda, and plush heaps
+
+The owner asked (2026-12-02) for three changes to the plush stage: a plush
+that is fully grasped should still drop easily under its own weight (the stage
+was "a bit too easy"); plush should pile up in a heap while the physics stays
+real; and a panda plush.
+
+**Weight.** Only physical parameters changed; there is no new mechanism. The
+fingers keep the stage's finite torque (0.10 N·m), and a heavier plush pries
+them open on the way up or during the carry.
+
+- Masses: bear 0.14 → 0.16 kg, bunny 0.12 → 0.22 kg (bean-filled head) with
+  smoother fabric (`friction_scale` 0.85 → 0.50), new panda 0.25 kg.
+- Mass sweeps (bear, 2 yaws x 25 aim points, before the heap changes below):
+  0.12 kg 72 % won, 0.16 kg 42 %, 0.20 kg 20 %, 0.24 kg 0 %. The share of
+  plays where the plush rose more than 4 cm and was then lost grew with mass.
+- Final result, `scripts/plush_difficulty.py --yaw 0 --yaw 45 --yaw 90 --yaw 180`
+  (100 well-aimed plays per kind, plush alone, all settings below):
+
+  | Kind | Won | Lifted > 4 cm, then lost |
+  |---|---|---|
+  | Bear | 18 % (D18: 46 %) | about 50 of 67 lifts |
+  | Bunny | 16 % (D18: 25 %) | about 23 of 40 lifts |
+  | Panda | 19 % | about 40 of 61 lifts |
+
+  (The lifted-then-lost counts come from the same grid with a scratch
+  script that tracks the plush's height; reproduce with
+  `tests/test_plush.py::test_weight_pulls_a_grasped_plush_out_of_the_claw`
+  for one case: a 0.10 kg bear is delivered, the 0.16 kg bear is lifted the
+  full 0.3 m and slips out during the carry.)
+
+**Heaps.** Rigid clusters of spheres behaved like balls: dropped onto each
+other they rolled off, and a heap built inside a temporary bin spread into one
+layer as soon as the bin was removed. Changes, each tested:
+
+- *Rolling resistance of the fabric* (`PlushKind.rolling = 0.02 m`, condim 6)
+  on plush-plush, plush-deck, plush-wall and plush-bar contacts. A soft plush
+  flattens into a contact patch a few centimetres wide, and its normal force
+  can shift across it. Contacts with the claw keep condim 4 (D03), so the
+  grasp model is unchanged. On a tilted deck a lying panda rolled away at 10°
+  with no rolling resistance; it stayed put with 0.02 m.
+- *Fur-on-fur friction* `friction.prize_prize` 0.6 → 1.0 (plush stage).
+- *Elliptic friction cone* for the plush stage. Test: a bear dropped into the
+  groove between two lying pandas. Pyramidal cone (any friction and rolling
+  tried): the pandas were pushed apart (11 → 20 cm) and the bear reached the
+  deck. Elliptic cone, friction 1.0, rolling 0.02: the bear stayed 6.9 cm up.
+  All three changes are needed together.
+- *Creep:* with the elliptic cone a plush loaded sideways in the heap slipped
+  slowly (soft contacts; compare D04): 0.5 mm/s at `impratio` 10, 0.1 mm/s at
+  100, 0.03 mm/s at 300, 0.01 mm/s at 1000. `noslip_iterations` 4 also stopped
+  it but halved the speed. 1000 ran 20 plush at only 1.2x real time on the
+  2 vCPU host, 300 at 2.0x, so the plush stage uses `impratio: 300`. The
+  starting heap moves at most 1.1 mm in 60 s.
+- *Deck height* 0.30 → 0.20 m (plush stage only). The finger tips hang at
+  0.522 m with the claw at the top and must pass over the heap; 22 cm of
+  headroom was less than a sitting panda plus a plush on top. The claw still
+  reaches the deck (tips at 0.17 m at full travel). The drop zone boundary
+  moved down with it (0.25 → 0.15 m).
+- *The starting heap* is generated, not hand-placed: `scripts/make_pile.py`
+  drops 12 plush (4 of each kind) in random orientations at one spot near
+  the back-right corner, one at a time. Each one settles before the next. The
+  walls hold the heap up and it slopes towards the player, as heaps are
+  stocked in real machines. A free-standing heap (no walls) was tried and
+  collapsed. Seeds are tried until the heap is on the deck, clear of the chute,
+  below 0.50 m, has at least 3 plush resting only on other plush, and creeps
+  less than 0.3 mm in 10 s (seed 14). The settled poses are written into
+  `scenarios/plush.yaml`. A 13th plush (a bear) stands on its own.
+- *Dropping plush in:* a dropped-in plush starts with its lowest point at
+  0.48 m, and higher (0.58, 0.68 m) when that is already occupied by a tall
+  heap. It is lowered until it would touch something, as before (D19). The
+  client's *Pick a spot* now picks the first opaque surface under the cursor
+  (a plush on the heap, or the deck) and stays on, so repeated clicks pile
+  plush up. Tested: a bear dropped onto the heap at (0.22, 0.12) comes to rest
+  15 cm above the deck, touching only other plush.
+- `MAX_PRIZES` 12 → 20: 20 plush in a heap run at about 2x real time on the
+  2 vCPU host (D14 reports any lag).
+
+**Panda.** A third kind in `crane_sim/plush.py`: a bigger body (r 5 cm) and
+head than the bear, black ears, arms and legs, white body. Visuals in
+`blender/build_scene.py` (eye patches, muzzle, nose). Every stage's GLB
+carries a `TPL_panda` template for plush dropped in at run time (D19).
+
+**Not done / limits.** Plush are still rigid; rolling resistance and high
+friction stand in for squashing. Heaps can only lean on the cabinet walls;
+a free-standing mound in the middle of the deck does not hold. On the fresh
+heap, one play aimed at each plush's centre of mass won 1 of the 8 plush in
+reach (panda_004); 5 of the 13 lie deeper in the corner than the gantry
+reaches (x > 0.29 or y > 0.22) and can only be pushed or dragged by the
+fingers. The rates in the table are for one plush alone and precise aim.
+

@@ -294,7 +294,7 @@ function handleEvent(ev: Message): void {
 }
 
 // ------------------------------------------------------------------- UI
-/** Height (m, MuJoCo) of the plane a "Pick a spot" click is projected onto: the deck / bar level. */
+/** Height (m, MuJoCo) of the plane a "Pick a spot" click falls back to when it hits no surface. */
 const PICK_PLANE_Z = 0.32;
 const AUTO_PHASES = new Set(["DESCEND", "CLOSE", "LIFT", "RETURN", "RELEASE", "SETTLE", "RESULT"]);
 
@@ -321,7 +321,11 @@ function updateUi(st: StateMsg): void {
   if (!idle || full) setPicking(false);
   el.stockInfo.textContent =
     `${count} prize${count === 1 ? "" : "s"} in the machine` + (st.max_prizes ? ` (at most ${st.max_prizes})` : "") +
-    (idle ? ". Reset the stage to return to its starting contents." : ". Available while the machine is idle.");
+    (!idle
+      ? ". Available while the machine is idle."
+      : picking
+        ? ". Click in the view to drop a plush there; click the same spot again to pile them up."
+        : ". Reset the stage to return to its starting contents.");
 
   let hint: string;
   if (st.phase === "AIM") hint = "Aim with the arrows (or WASD), then press Drop (Space).";
@@ -372,7 +376,8 @@ function buildStockKinds(kinds: { kind: string; label: string; description: stri
 function setPicking(on: boolean): void {
   picking = on;
   el.stockPick.classList.toggle("active", on);
-  el.stockPick.textContent = on ? "Click in the view…" : "Pick a spot";
+  // picking stays on after a drop: click the same spot again to pile plush up
+  el.stockPick.textContent = on ? "Done picking" : "Pick a spot";
   el.viewport.classList.toggle("picking", on);
 }
 
@@ -606,8 +611,7 @@ el.viewport.addEventListener("pointerdown", (e) => {
 });
 el.viewport.addEventListener("pointerup", (e) => {
   if (!picking || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  const hit = view.pickPlane(e.clientX, e.clientY, PICK_PLANE_Z);
-  setPicking(false);
+  const hit = view.pickSurface(e.clientX, e.clientY, PICK_PLANE_Z);
   if (hit) addPrize([Number(hit[0].toFixed(4)), Number(hit[1].toFixed(4))]);
 });
 el.pause.addEventListener("click", () => simControl({ pause: !latest?.sim?.paused }));

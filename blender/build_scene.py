@@ -105,6 +105,9 @@ M_BEAR_LIGHT = material("Plush_Bear_Tan", (0.79, 0.58, 0.35), roughness=1.0)
 M_BUNNY = material("Plush_Bunny_Pink", (0.96, 0.66, 0.74), roughness=1.0)
 M_BUNNY_WHITE = material("Plush_Bunny_White", (0.9, 0.88, 0.86), roughness=1.0)
 M_NOSE_PINK = material("Plush_Nose_Pink", (0.9, 0.18, 0.32), roughness=0.6)
+M_PANDA_WHITE = material("Plush_Panda_White", (0.86, 0.86, 0.84), roughness=1.0)
+M_PANDA_BLACK = material("Plush_Panda_Black", (0.025, 0.025, 0.03), roughness=1.0)
+M_EYE_SHINE = material("Eye_Shine", (0.95, 0.95, 0.95), roughness=0.2)
 M_BLUSH = material("Plush_Blush", (1.0, 0.35, 0.45), roughness=1.0)
 
 
@@ -157,10 +160,10 @@ def cylinder(name, p0, p1, r, mat=M_CHROME, parent=None, segs=32, r2=None, coll=
     return _finish(name, bm, mat, parent, coll, smooth=True)
 
 
-def sphere(name, center, r, mat, parent=None, scale=(1, 1, 1), coll=C_VIS, segs=32):
+def sphere(name, center, r, mat, parent=None, scale=(1, 1, 1), coll=C_VIS, segs=32, rot=None):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=segs // 2, radius=r,
-                              matrix=Matrix.LocRotScale(_v(center), None, _v(scale)))
+                              matrix=Matrix.LocRotScale(_v(center), rot, _v(scale)))
     return _finish(name, bm, mat, parent, coll, smooth=True)
 
 
@@ -426,9 +429,14 @@ for i in (1, 2, 3):
 def plush_visual(tag, kind, parts, parent):
     """Plush toy around its collision parts (+1 mm of fluff), face toward -Y."""
     P = {p["name"]: p for p in parts}
-    fur, light = (M_BEAR, M_BEAR_LIGHT) if kind == "bear" else (M_BUNNY, M_BUNNY_WHITE)
+    fur, light = {"bear": (M_BEAR, M_BEAR_LIGHT), "bunny": (M_BUNNY, M_BUNNY_WHITE),
+                  "panda": (M_PANDA_WHITE, M_PANDA_WHITE)}[kind]
     for p in parts:
-        mat = M_BUNNY_WHITE if (kind == "bunny" and p["name"] == "tail") else fur
+        mat = fur
+        if kind == "bunny" and p["name"] == "tail":
+            mat = M_BUNNY_WHITE
+        elif kind == "panda" and p["name"].split("_")[0] in ("ear", "arm", "leg"):
+            mat = M_PANDA_BLACK
         if p["type"] == "sphere":
             sphere(f"{tag}_{p['name'].title()}", p["p0"], p["radius"] + 0.001, mat, parent, segs=28)
         else:
@@ -436,6 +444,24 @@ def plush_visual(tag, kind, parts, parent):
     h = P["head"]
     hx, hy, hz = h["p0"]
     hr = h["radius"]
+    if kind == "panda":
+        # black eye patches, tilted outward, with a shine; a white muzzle and black nose
+        for k, sx in enumerate((-1, 1)):
+            c = (hx + sx * hr * 0.4, hy - hr * 0.86, hz + hr * 0.1)
+            sphere(f"{tag}_Eye_Patch_{k + 1}", c, hr * 0.27, M_PANDA_BLACK, parent, scale=(0.8, 0.42, 1.15),
+                   segs=16, rot=Quaternion((0.0, 1.0, 0.0), sx * math.radians(-30)))
+            sphere(f"{tag}_Eye_{k + 1}", (c[0] + sx * 0.002, c[1] - hr * 0.1, c[2] + 0.003), 0.0035, M_EYE_SHINE,
+                   parent, segs=12)
+        sphere(f"{tag}_Muzzle", (hx, hy - hr * 0.82, hz - hr * 0.3), hr * 0.38, M_PANDA_WHITE, parent,
+               scale=(1.0, 0.7, 0.75))
+        sphere(f"{tag}_Nose", (hx, hy - hr * 1.07, hz - hr * 0.16), 0.0065, M_PANDA_BLACK, parent,
+               scale=(1.3, 1.0, 0.9), segs=14)
+        for side in ("l", "r"):
+            leg = P[f"leg_{side}"]
+            lx, ly, lz = leg["p1"]
+            sphere(f"{tag}_Pad_{side.upper()}", (lx, ly - leg["radius"] * 0.9, lz), leg["radius"] * 0.6,
+                   M_BEAR_LIGHT, parent, scale=(1.0, 0.4, 1.0), segs=16)
+        return
     for k, sx in enumerate((-1, 1)):
         sphere(f"{tag}_Eye_{k + 1}", (hx + sx * hr * 0.38, hy - hr * 0.88, hz + hr * 0.16), 0.0055, M_EYE, parent,
                segs=14)

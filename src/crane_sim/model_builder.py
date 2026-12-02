@@ -29,7 +29,7 @@ import numpy as np
 from . import plush
 from .scenario import Prize, Scenario
 
-PLUSH_RGBA = {"bear": "0.72 0.5 0.32 1", "bunny": "0.97 0.78 0.85 1"}
+PLUSH_RGBA = {"bear": "0.72 0.5 0.32 1", "bunny": "0.97 0.78 0.85 1", "panda": "0.95 0.95 0.93 1"}
 
 FINGER_AZIMUTHS_DEG = (0.0, 120.0, 240.0)
 N_FINGERS = 3
@@ -125,7 +125,10 @@ def _prize_body_xml(p: Prize, friction: str) -> str:
     com = [a + b for a, b in zip(mp["ipos"], p.com_offset)]
     # the explicit inertial is what MuJoCo computed from the part masses; the
     # geoms themselves carry no mass, so nothing is counted twice
-    geoms = plush.geom_xml(k, p.id, p.mass, friction, PLUSH_RGBA[k.name], with_mass=False)
+    # plush-to-plush contacts: fabric rolling resistance needs condim 6 (D20)
+    fr = friction.split()
+    friction = " ".join([fr[0], fr[1], _f(k.rolling)])
+    geoms = plush.geom_xml(k, p.id, p.mass, friction, PLUSH_RGBA[k.name], with_mass=False, condim=6)
     return (
         f'<inertial pos="{_f(*com)}" quat="{_f(*mp["iquat"])}" mass="{_f(p.mass)}" '
         f'diaginertia="{_f(*mp["inertia"])}"/>\n      '
@@ -302,7 +305,11 @@ def build_mjcf(scenario: Scenario) -> str:
     contacts: list[str] = []
     claw_bodies = ["claw_head"] + [f"finger_{i}" for i in range(1, N_FINGERS + 1)]
     for p in s.prizes:
-        scale = plush.kind(p.kind).friction_scale if p.shape == "plush" else 1.0
+        is_plush = p.shape == "plush"
+        scale = plush.kind(p.kind).friction_scale if is_plush else 1.0
+        # a plush resists rolling on the deck, walls and bars (soft fabric, D20);
+        # against the claw it keeps the plain torsional pair (D03)
+        roll = plush.kind(p.kind).rolling if is_plush else 0.0
         for body in ["world", *claw_bodies]:
             contacts.append(f'<exclude body1={quoteattr(p.id)} body2="{body}"/>')
         names_ = prize_geom_names(p)
@@ -315,10 +322,11 @@ def build_mjcf(scenario: Scenario) -> str:
                 ("claw", groups.claw, fr.prize_claw),
             ):
                 mu = mu * scale
+                rolling, condim = (roll, 6) if (roll and role != "claw") else (fr.rolling, 4)
                 for g in names:
                     contacts.append(
-                        f'<pair name={quoteattr(f"{tag}__{g}")} geom1={quoteattr(pg)} geom2="{g}" condim="4" '
-                        f'friction="{_f(mu, mu, fr.torsional, fr.rolling, fr.rolling)}"/>'
+                        f'<pair name={quoteattr(f"{tag}__{g}")} geom1={quoteattr(pg)} geom2="{g}" condim="{condim}" '
+                        f'friction="{_f(mu, mu, fr.torsional, rolling, rolling)}"/>'
                     )
 
     # -------------------------------------------------------------- actuators

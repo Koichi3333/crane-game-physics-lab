@@ -7,13 +7,16 @@ plush top-heavy. MuJoCo computes the mass properties from the parts
 (:func:`mass_properties`), and the model builder writes them out as an
 explicit ``<inertial>``.
 
-Two kinds are defined:
+Three kinds are defined:
 
-* ``bear``: a round, sitting bear. Its wide body and low centre of mass make
-  it fairly stable in the claw, but not a sure thing.
+* ``bear``: a round, sitting bear with a wide body and a low centre of mass.
 * ``bunny``: a slim bunny with a heavy head and long ears. The fingers find
   little to hold below the head, it tips easily, and its smooth fabric has
-  less friction (``friction_scale``). It is the unstable one.
+  less friction (``friction_scale``).
+* ``panda``: a big, round, heavy panda. The hooks close around a wide belly.
+
+All three are heavy for the claw's finite finger torque, so a plush often
+comes up in the claw and then slips out under its own weight (D20).
 
 The body frame origin is the centre of the main body part; +Z is up when the
 plush sits upright, and its face looks toward -Y (the player).
@@ -53,6 +56,10 @@ class PlushKind:
     #: multiplies the scenario's friction for this plush (fabric)
     friction_scale: float
     description: str
+    #: rolling resistance of the soft fabric (m): a plush flattens where it
+    #: touches the deck or another plush, and this resists rolling, so plush
+    #: can rest on each other in a heap (D20). Rigid parts alone roll like balls.
+    rolling: float = 0.020
 
 
 def _mirror(name: str, type_: str, r: float, p0: Vec3, p1: Vec3 = (0.0, 0.0, 0.0), density: float = 1.0):
@@ -75,9 +82,9 @@ BEAR = PlushKind(
         *_mirror("leg", "capsule", 0.016, (0.022, -0.020, -0.028), (0.026, -0.052, -0.028)),
         Part("tail", "sphere", 0.012, (0.0, 0.036, -0.032)),
     ),
-    mass=0.14,
+    mass=0.16,
     friction_scale=1.0,
-    description="Round sitting bear: wide body, low centre of mass. Fairly stable in the claw.",
+    description="Round sitting bear: wide body, low centre of mass.",
 )
 
 BUNNY = PlushKind(
@@ -91,12 +98,30 @@ BUNNY = PlushKind(
         *_mirror("foot", "sphere", 0.015, (0.018, -0.024, -0.027)),
         Part("tail", "sphere", 0.014, (0.0, 0.030, -0.028)),
     ),
-    mass=0.12,
-    friction_scale=0.85,
-    description="Slim bunny with a heavy head and long ears. Top-heavy and slippery: unstable in the claw.",
+    mass=0.22,
+    friction_scale=0.50,
+    description="Slim bunny with a heavy head, long ears and smooth fabric: top-heavy and slippery.",
 )
 
-KINDS: dict[str, PlushKind] = {k.name: k for k in (BEAR, BUNNY)}
+PANDA = PlushKind(
+    name="panda",
+    label="Panda",
+    parts=(
+        # bigger and rounder than the bear: the hooks find little under its belly
+        Part("body", "sphere", 0.050, (0.0, 0.0, 0.0)),
+        Part("head", "sphere", 0.042, (0.0, -0.006, 0.074)),
+        *_mirror("ear", "sphere", 0.014, (0.031, 0.0, 0.107)),
+        *_mirror("arm", "capsule", 0.016, (0.040, -0.014, 0.022), (0.054, -0.034, -0.008)),
+        # legs and tail reach the same height as the bottom of the body: it sits
+        *_mirror("leg", "capsule", 0.019, (0.026, -0.024, -0.031), (0.030, -0.058, -0.031)),
+        Part("tail", "sphere", 0.012, (0.0, 0.042, -0.038)),
+    ),
+    mass=0.25,
+    friction_scale=1.0,
+    description="Big, round, heavy panda: its weight often pulls it out of the claw.",
+)
+
+KINDS: dict[str, PlushKind] = {k.name: k for k in (BEAR, BUNNY, PANDA)}
 
 
 def kind(name: str) -> PlushKind:
@@ -156,9 +181,10 @@ def footprint_radius(k: PlushKind) -> float:
 
 
 def geom_xml(k: PlushKind, prefix: str, total_mass: float, friction: str, rgba: str,
-             with_mass: bool = True) -> list[str]:
+             with_mass: bool = True, condim: int | None = None) -> list[str]:
     """``<geom>`` elements of one plush. Geom names are ``{prefix}_col_{part}``."""
     out = []
+    cd = f' condim="{condim}"' if condim else ""
     for p, m in zip(k.parts, part_masses(k, total_mass)):
         name = f"{prefix}_col_{p.name}"
         if p.type == "sphere":
@@ -167,7 +193,7 @@ def geom_xml(k: PlushKind, prefix: str, total_mass: float, friction: str, rgba: 
             ft = " ".join(f"{v:.9g}" for v in (*p.p0, *p.p1))
             shape = f'type="capsule" size="{p.radius:.9g}" fromto="{ft}"'
         mass = f' mass="{m:.9g}"' if with_mass else ' mass="0"'
-        out.append(f'<geom name="{name}" class="col" {shape}{mass} friction="{friction}" rgba="{rgba}"/>')
+        out.append(f'<geom name="{name}" class="col" {shape}{mass}{cd} friction="{friction}" rgba="{rgba}"/>')
     return out
 
 

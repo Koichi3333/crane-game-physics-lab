@@ -156,13 +156,15 @@ def test_pause_step_and_slow_motion_only_in_experiment_mode(client):
 def test_drop_in_a_plush_over_the_wire(client):
     with client.websocket_connect("/ws?stage=plush") as ws:
         hello = json.loads(ws.receive_text())
-        assert {k["kind"] for k in hello["plush_kinds"]} == {"bear", "bunny"} and hello["max_prizes"] >= 8
+        assert {k["kind"] for k in hello["plush_kinds"]} == {"bear", "bunny", "panda"} and hello["max_prizes"] >= 16
         st = recv_until(ws, lambda m: m.get("type") == "state")
-        assert st["prize_kinds"] == {"bear_001": "bear", "bear_002": "bear", "bunny_001": "bunny", "bunny_002": "bunny"}
-        ws.send_text(json.dumps({"type": "add_prize", "kind": "bunny", "pos": [0.0, 0.0]}))
+        # the starting heap: 4 pandas, 4 bunnies and 5 bears (D20)
+        kinds = list(st["prize_kinds"].values())
+        assert (kinds.count("panda"), kinds.count("bunny"), kinds.count("bear")) == (4, 4, 5)
+        ws.send_text(json.dumps({"type": "add_prize", "kind": "panda", "pos": [0.0, 0.0]}))
         added = recv_until(ws, is_event("prize_added"))
-        assert added["id"] == "bunny_003"
-        st = recv_until(ws, lambda m: m.get("type") == "state" and "bunny_003" in m["prize_kinds"])
-        assert "bunny_003" in {b["id"] for b in st["bodies"]} and st["stage"] == "plush"
+        assert added["id"] == "panda_005"
+        st = recv_until(ws, lambda m: m.get("type") == "state" and "panda_005" in m["prize_kinds"])
+        assert "panda_005" in {b["id"] for b in st["bodies"]} and st["stage"] == "plush"
         ws.send_text(json.dumps({"type": "add_prize", "kind": "bear", "pos": [-0.3, -0.25]}))
         assert recv_until(ws, is_event("input_rejected"))["reason"] == "over_exit"

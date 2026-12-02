@@ -32,10 +32,12 @@ from .scenario import Scenario, ScenarioError
 
 MODES = ("game", "experiment")
 MAX_REQUEST_ID_LEN = 64
-#: prizes in the machine at most (each plush adds a body and its contact pairs)
-MAX_PRIZES = 12
-#: height (m) of a dropped-in plush's lowest point before it is lowered into place
-DROP_IN_TOP = 0.48
+#: prizes in the machine at most (each plush adds a body and its contact pairs;
+#: 20 plush in a heap still run at about 2x real time on a 2 vCPU host, D20)
+MAX_PRIZES = 20
+#: heights (m) of a dropped-in plush's lowest point before it is lowered into
+#: place; a higher one is tried when the spot is occupied there (a tall heap)
+DROP_IN_TOPS = (0.48, 0.58, 0.68)
 #: it is lowered until it would touch something, then falls this far (m)
 DROP_IN_FALL = 0.02
 #: a dropped-in plush is tilted up to this many degrees (it was tossed in)
@@ -409,14 +411,18 @@ class Game:
         tilt = DROP_IN_TILT_DEG
         euler = [self.rng.uniform(-tilt, tilt), self.rng.uniform(-tilt, tilt), self.rng.uniform(-180, 180)]
         for x, y in spots:
-            data = self.scenario.to_dict()
-            data["prizes"].append({"id": pid, "shape": "plush", "kind": kind, "mass": k.mass,
-                                   "pos": [x, y, DROP_IN_TOP + plush.rest_height(k)], "euler_deg": euler})
-            scenario = Scenario.from_dict(data)
-            world = PhysicsWorld(scenario)
-            world.transfer_state(self.physics)
-            # lowered from above until just over whatever is below, then it falls
-            if not world.lower_until_contact(pid, clearance=DROP_IN_FALL):
+            for top in DROP_IN_TOPS:
+                data = self.scenario.to_dict()
+                data["prizes"].append({"id": pid, "shape": "plush", "kind": kind, "mass": k.mass,
+                                       "pos": [x, y, top + plush.rest_height(k)], "euler_deg": euler})
+                scenario = Scenario.from_dict(data)
+                world = PhysicsWorld(scenario)
+                world.transfer_state(self.physics)
+                # lowered from above until just over whatever is below (the deck
+                # or a heap of plush), then it falls
+                if world.lower_until_contact(pid, clearance=DROP_IN_FALL):
+                    break
+            else:
                 continue
             self._adopt(scenario, world)
             self.added.append(pid)

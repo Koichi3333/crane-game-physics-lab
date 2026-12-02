@@ -45,10 +45,12 @@ physics has dropped it into the exit.
 
 Experiment mode (free trials), stage selection, reset and the collision-shape
 view are under *Experiment mode / stage / settings*. There you can also
-**drop plush into the machine** while it is idle: choose a bear or a bunny,
-then *Random spot*, or *Pick a spot* and click on the play field (the top view
-is easiest). The plush falls in under physics. Up to 12 prizes fit; *Reset
-stage* returns the stage to its starting contents. In experiment mode the
+**drop plush into the machine** while it is idle: choose a bear, a bunny or a
+panda, then *Random spot*, or *Pick a spot* and click in the view (the top view
+is easiest). *Pick a spot* stays on until you press *Done picking*: click the
+same spot again and again to pile plush up. The plush falls in under physics
+and lands on whatever is below it, the deck or other plush. Up to 20 prizes
+fit; *Reset stage* returns the stage to its starting contents. In experiment mode the
 panel adds:
 
 - **Pause** (**P**), **Step** (**N**, one 20 ms control tick) and slow motion
@@ -80,6 +82,9 @@ uv run python scripts/bridge_difficulty.py --max-plays 10
 # how often a well-aimed play wins each plush kind
 uv run python scripts/plush_difficulty.py --yaw 0 --yaw 90
 
+# rebuild the plush stage's starting heap (writes scenarios/plush.yaml)
+uv run python scripts/make_pile.py
+
 # regenerate models/*.xml after changing scenarios or the generator
 uv run python -m crane_sim build-models
 
@@ -105,14 +110,21 @@ scenarios/*.yaml ──> Scenario ──> model_builder ──> MJCF ──> Phy
   capped at 0.15 N·m, so on contact a finger stops at its own angle. The winch
   can only pull: when the claw lands on something, the cable goes slack.
 - **Stages:** `bridge` (a box across two bars over a prize pit),
-  `plush` (bears and bunnies on a deck with a front-left chute) and
+  `plush` (a heap of bears, bunnies and pandas on a deck with a front-left
+  chute) and
   `flat_grasp` (a ball on the same deck, for grasp tests).
 - **Plush:** each plush is one rigid body built from spheres and capsules,
-  with its mass spread over the parts. The **bear** has a low centre of mass
-  and is fairly stable in the claw. The **bunny** has a heavy head and smoother
-  fabric, so it is top-heavy and slips more often. With well-aimed drops the
-  bear is won about 46 % of the time and the bunny about 25 %
+  with its mass spread over the parts. The **bear** has a low centre of mass.
+  The **bunny** has a heavy head and smooth fabric, so it is top-heavy and
+  slippery. The **panda** is the biggest and heaviest. All three are heavy
+  enough for the finite finger torque that a plush often comes up in the claw
+  and then slips out under its own weight. With well-aimed drops the bear is
+  won about 18 % of the time, the bunny 16 % and the panda 19 %
   (`scripts/plush_difficulty.py`).
+- **Heaps:** plush fabric resists rolling and grips other plush (rolling
+  friction, fur-on-fur friction 1.0), so plush can rest on each other. The
+  plush stage starts as a heap in the back-right corner, built by dropping
+  plush in MuJoCo (`scripts/make_pile.py`); nothing holds it but contacts.
 - **Acquisition:** every point of the prize must be below the boundary and
   inside the exit, and the prize must have come to rest. Each prize counts once.
 - **Session:** `coin_insert` carries a `request_id`, and duplicates never
@@ -137,7 +149,7 @@ WebSocket message examples:
 {"type": "sim_control", "pause": true}
 {"type": "sim_control", "step": 1}
 {"type": "reset", "params": {"bars.gap": 0.15, "prizes.0.mass": 0.5}}
-{"type": "add_prize", "kind": "bunny", "pos": [0.05, 0.10]}
+{"type": "add_prize", "kind": "panda", "pos": [0.05, 0.10]}
 ```
 
 ## Repository layout
