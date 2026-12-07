@@ -2,6 +2,11 @@
 
 **English** | [日本語](README.ja.md)
 
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](docs/PROGRESS.md)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Physics: MuJoCo](https://img.shields.io/badge/physics-MuJoCo%203.3-2E7D32)](https://github.com/google-deepmind/mujoco)
+[![Contributors wanted](https://img.shields.io/badge/contributors-wanted-ff69b4)](CONTRIBUTING.md)
+
 A claw-machine simulator in which **physics alone decides every win**. MuJoCo
 computes contact, friction, gravity and joint motion. A prize drops only
 because the three-finger claw pushed, rotated, dragged or lifted it. There are
@@ -25,6 +30,8 @@ See [docs/PROGRESS.md](docs/PROGRESS.md).
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Plan, test results, known issues, next tasks |
 | [docs/references/](docs/references/) | Reference renders for the Phase 2 Blender models |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | Rules for coding agents |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report findings and contribute |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Third-party software and the AI-generated reference images |
 
 ## Play
 
@@ -177,6 +184,13 @@ without Blender. `.blend` files are generated under `build/` and not tracked;
 hand-made `.blend` files or videos should go through Git LFS. Every generated
 file can be rebuilt with a command listed here.
 
-## License
+## License and third-party materials
 
-Apache License 2.0. See [LICENSE](LICENSE).
+The repository's original source code and documentation are licensed under
+**Apache-2.0** ([`LICENSE`](LICENSE)) unless otherwise noted.
+
+Third-party software and the AI-generated reference images in
+`docs/references/` may carry separate terms. See
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) before redistributing them.
+Contributions are welcome under the same license; see
+[`CONTRIBUTING.md`](CONTRIBUTING.md).

@@ -2,6 +2,11 @@
 
 [English](README.md) | **日本語**
 
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](docs/PROGRESS.md)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Physics: MuJoCo](https://img.shields.io/badge/physics-MuJoCo%203.3-2E7D32)](https://github.com/google-deepmind/mujoco)
+[![Contributors wanted](https://img.shields.io/badge/contributors-wanted-ff69b4)](CONTRIBUTING.md)
+
 > この文書は [README.md](README.md) の日本語版です。内容が食い違う場合は英語版が正です。
 
 **物理演算だけで景品が取れるかどうかが決まる**クレーンゲームのシミュレーターです。
@@ -26,6 +31,8 @@
 | [docs/PROGRESS.md](docs/PROGRESS.md) | 計画、テスト結果、既知の問題、次の作業 |
 | [docs/references/](docs/references/) | フェーズ2の Blender モデルの参考画像 |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | コーディングエージェント向けのルール |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 不具合や物理の気づきの報告方法、貢献の仕方（英語） |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 第三者ソフトウェアと、AI で生成した参考画像について（英語） |
 
 文書とコードはすべて英語で書かれています（この README だけが例外です）。
 
@@ -189,6 +196,12 @@ docs/            仕様書、設計判断、進捗、図、参考画像
 `.blend` や動画は Git LFS で管理してください。生成物はすべて、ここに書いた
 コマンドで作り直せます。
 
-## ライセンス
+## ライセンスと第三者の素材
 
-Apache License 2.0。[LICENSE](LICENSE) を参照してください。
+このリポジトリ独自のソースコードと文書は、特に断りがない限り **Apache-2.0**
+（[`LICENSE`](LICENSE)）で提供します。
+
+第三者のソフトウェアと、`docs/references/` にある AI で生成した参考画像には、
+別の条件が適用される場合があります。再配布する前に
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) を確認してください。
+貢献は同じライセンスで受け付けます。[`CONTRIBUTING.md`](CONTRIBUTING.md) を参照してください。

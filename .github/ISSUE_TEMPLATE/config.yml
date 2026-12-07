@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Discussions — ideas, stages, experiments, design questions
+    url: https://github.com/Koichi3333/crane-game-physics-lab/discussions
+    about: Open-ended questions, proposals for new stages or prize kinds, and "here is what I measured" belong here.
