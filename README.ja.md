@@ -22,7 +22,12 @@
 パラメータ調整、接触点と力の表示、重心の表示、一時停止・1ステップ実行・スロー再生が
 使えます。詳しくは [docs/PROGRESS.md](docs/PROGRESS.md)（英語）を参照してください。
 
-![出力したアセットで描画したブリッジステージ](docs/figures/preview_bridge.png)
+![plush ステージでの1プレイ: 爪がクマを持ち上げて取り出し口に落とす](docs/figures/play_plush.gif)
+
+<sub>plush ステージでコイン1枚を使ったプレイを、ブラウザのクライアントで表示したものです。
+狙いの位置はスクリプトで決めています。下降ボタンを押したあとはすべて MuJoCo の計算です。
+クマの中心から 5 mm 以内で試した 9 点のうち、取れたのは 3 点で、これはその1つです。
+`scripts/make_demo_gif.sh` で作り直せます。</sub>
 
 | 文書 | 内容 |
 |---|---|
@@ -108,6 +113,9 @@ uv run python scripts/bridge_difficulty.py --max-plays 10
 # 狙いを合わせた1プレイで、ぬいぐるみの種類ごとに何%取れるか
 uv run python scripts/plush_difficulty.py --yaw 0 --yaw 90
 
+# README の GIF を作り直す: 取れる1プレイをブラウザのクライアントで描画（約10分）
+scripts/make_demo_gif.sh
+
 # plush ステージの最初の山を作り直す（scenarios/plush.yaml に書き込みます）
 uv run python scripts/make_pile.py
 
@@ -192,7 +200,8 @@ docs/            仕様書、設計判断、進捗、図、参考画像
 
 `docs/references/` の参考画像は 1600 px の JPEG で、1枚あたり約 150 KB です。
 出力した GLB（1ステージあたり 0.9〜1.5 MB）は、Blender なしでゲームを動かせるように
-コミットしています。`.blend` は `build/` に生成され、追跡しません。手作業で作った
+コミットしています。README の GIF（`docs/figures/play_plush.gif`、約 0.8 MB）は
+`scripts/make_demo_gif.sh` で生成しています。`.blend` は `build/` に生成され、追跡しません。手作業で作った
 `.blend` や動画は Git LFS で管理してください。生成物はすべて、ここに書いた
 コマンドで作り直せます。
 
